@@ -55,4 +55,30 @@ describe('ticketState', () => {
   it('тест: своя метка', () => {
     expect(ticketState({ ...base, is_trial: true }).tagKey).toBe('origami.overview.trial');
   });
+
+  it('истекла после того, как кончился трафик: "Истекла", а не "Трафик исчерпан"', () => {
+    const t = ticketState({
+      ...base,
+      is_active: false,
+      is_limited: true,
+      is_expired: true,
+      status: 'expired',
+      days_left: 0,
+      hours_left: 0,
+    });
+    expect(t.expired).toBe(true);
+    expect(t.tagKey).toBe('origami.renew.expiredNoDate');
+  });
+
+  it('трафик исчерпан у действующей подписки: по-прежнему "Трафик исчерпан"', () => {
+    const t = ticketState({
+      ...base,
+      is_active: false,
+      is_limited: true,
+      is_expired: false,
+      status: 'limited',
+    });
+    expect(t.expired).toBe(false);
+    expect(t.tagKey).toBe('subscription.trafficLimited');
+  });
 });

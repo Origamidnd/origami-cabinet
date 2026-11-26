@@ -1,7 +1,8 @@
 import type { Subscription } from '@/types';
 
 export interface TicketState {
-  /** Подписка закончилась (не активна и не упёрлась в лимит трафика). */
+  /** Подписка закончилась: срок вышел (даже если трафик к тому моменту тоже кончился)
+   *  или она не активна и не упёрлась в лимит трафика. */
   expired: boolean;
   /** До конца не больше трёх дней: пластина подсвечивается. */
   urgent: boolean;
@@ -16,13 +17,13 @@ export interface TicketState {
 type TicketInput = Pick<
   Subscription,
   'is_active' | 'is_limited' | 'is_trial' | 'status' | 'days_left' | 'hours_left'
->;
+> & { is_expired?: boolean };
 
 const URGENT_DAYS = 3;
 
 /** Что показывать на «билете» страницы подписки. Чистая функция, чтобы проверять тестами. */
 export function ticketState(sub: TicketInput): TicketState {
-  const expired = !sub.is_active && !sub.is_limited;
+  const expired = sub.is_expired === true || (!sub.is_active && !sub.is_limited);
   const days = Math.max(0, Math.floor(sub.days_left || 0));
   const hours = Math.max(0, Math.floor(sub.hours_left || 0));
   const lastDay = !expired && days === 0;
