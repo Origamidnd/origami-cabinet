@@ -1,3 +1,4 @@
+import '../styles/podarok.css';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -75,7 +76,8 @@ export default function ConnectPageView(props: ConnectPageViewProps) {
   const canCopy = Boolean(props.qrUrl) && !props.hideLink;
 
   const head = (
-    <div className="og-cn-head">
+    <div className="og-cn-head pk-cn-band">
+      <div className="pk-cord-h" aria-hidden="true" />
       <button
         type="button"
         className="og-icon-btn og-cn-back"
@@ -95,7 +97,7 @@ export default function ConnectPageView(props: ConnectPageViewProps) {
 
   if (!props.configured) {
     return (
-      <div className="og og-wide og-cn">
+      <div className="og og-wide og-cn pk">
         {head}
         <section className="og-cn-plate" style={{ marginTop: 18 }}>
           <p className="og-sm">{t('origami.connect.notConfigured')}</p>
@@ -112,7 +114,7 @@ export default function ConnectPageView(props: ConnectPageViewProps) {
   const copyLabel = props.copied ? t('origami.connect.copied') : t('origami.connect.copy');
 
   return (
-    <div className="og og-wide og-cn">
+    <div className="og og-wide og-cn pk">
       {head}
 
       <div className="og-cn-dev">

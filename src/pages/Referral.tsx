@@ -1,3 +1,5 @@
+import { ORIGAMI_SHELL } from '../origami/shell/config';
+import { FriendsGift } from '../origami/podarok/PageGifts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -669,52 +671,61 @@ export default function Referral() {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">{t('referral.title')}</h1>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-        <div className="col-span-2 md:col-span-1">
+      {/* Origami: в панели при простой схеме - «подарок» (ЛК v2) вместо карточек статистики */}
+      {ORIGAMI_SHELL === 'panel' && !isTiersScheme && !isLevelsScheme ? (
+        <FriendsGift
+          total={info?.total_referrals || 0}
+          active={info?.active_referrals || 0}
+          earned={formatPositive(info?.total_earnings_rubles || 0)}
+          percent={info?.commission_percent || 0}
+        />
+      ) : (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+          <div className="col-span-2 md:col-span-1">
+            <StatCard
+              label={t('referral.stats.totalReferrals')}
+              value={info?.total_referrals || 0}
+              icon={<UsersIcon className="h-5 w-5" />}
+              tone="neutral"
+              subValue={`${info?.active_referrals || 0} ${t('referral.stats.activeReferrals').toLowerCase()}`}
+            />
+          </div>
           <StatCard
-            label={t('referral.stats.totalReferrals')}
-            value={info?.total_referrals || 0}
-            icon={<UsersIcon className="h-5 w-5" />}
-            tone="neutral"
-            subValue={`${info?.active_referrals || 0} ${t('referral.stats.activeReferrals').toLowerCase()}`}
+            label={t('referral.stats.totalEarnings')}
+            value={formatPositive(info?.total_earnings_rubles || 0)}
+            icon={<BanknotesIcon className="h-5 w-5" />}
+            tone="success"
+            subValue={
+              info?.total_earnings_days
+                ? t('referral.stats.earnedDays', { count: info.total_earnings_days })
+                : undefined
+            }
+          />
+          <StatCard
+            label={
+              // В режиме «за приглашённых» глубины сети не существует — цепочка не
+              // обходится вовсе. Показывать её там значит обещать выплаты за
+              // приглашённых чужими приглашёнными, которых в этом режиме не бывает.
+              isTiersScheme
+                ? t('referral.stats.yourLevel')
+                : isLevelsScheme
+                  ? t('referral.stats.chainDepth')
+                  : t('referral.stats.commissionRate')
+            }
+            value={
+              isTiersScheme
+                ? (terms?.tier_current_level ?? null) === null
+                  ? t('referral.stats.levelNotReached')
+                  : String(terms?.tier_current_level)
+                : isLevelsScheme
+                  ? t('referral.stats.levelsValue', { count: terms?.max_level_depth || 1 })
+                  : `${info?.commission_percent || 0}%`
+            }
+            icon={<PercentIcon className="h-5 w-5" />}
+            tone="accent"
           />
         </div>
-        <StatCard
-          label={t('referral.stats.totalEarnings')}
-          value={formatPositive(info?.total_earnings_rubles || 0)}
-          icon={<BanknotesIcon className="h-5 w-5" />}
-          tone="success"
-          subValue={
-            info?.total_earnings_days
-              ? t('referral.stats.earnedDays', { count: info.total_earnings_days })
-              : undefined
-          }
-        />
-        <StatCard
-          label={
-            // В режиме «за приглашённых» глубины сети не существует — цепочка не
-            // обходится вовсе. Показывать её там значит обещать выплаты за
-            // приглашённых чужими приглашёнными, которых в этом режиме не бывает.
-            isTiersScheme
-              ? t('referral.stats.yourLevel')
-              : isLevelsScheme
-                ? t('referral.stats.chainDepth')
-                : t('referral.stats.commissionRate')
-          }
-          value={
-            isTiersScheme
-              ? (terms?.tier_current_level ?? null) === null
-                ? t('referral.stats.levelNotReached')
-                : String(terms?.tier_current_level)
-              : isLevelsScheme
-                ? t('referral.stats.levelsValue', { count: terms?.max_level_depth || 1 })
-                : `${info?.commission_percent || 0}%`
-          }
-          icon={<PercentIcon className="h-5 w-5" />}
-          tone="accent"
-        />
-      </div>
+      )}
 
       {/* Referral Links */}
       <div className="bento-card">

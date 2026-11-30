@@ -160,6 +160,7 @@ export default function OverviewWidgets({
       <div className="pk-board">
         <Gift
           open={kind === 'expired'}
+          cy={70}
           className="pk-c8"
           label={t('origami.overview.subscription')}
           testId="widget-subscription"

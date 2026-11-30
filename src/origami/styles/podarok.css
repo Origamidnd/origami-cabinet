@@ -332,30 +332,94 @@ html.light .pk {
 }
 
 /* страница подписки */
-.og-sub .pk-board { margin-top: 0; }
-.pk-sub-days { font-size: 120px; }
-.pk-sub-days small { font-size: 34px; }
-.pk-tag2 { left: 24px; top: calc(var(--cy, 64%) + 18px); width: 290px; transform: rotate(-2deg); transform-origin: 0 0; }
-.pk-sub-gift { min-height: 430px; }
-.pk-tag-word .pk-tag-num { font-size: 38px; line-height: 1; }
+.og-sub .pk-board {
+  margin-top: 0;
+}
+.pk-sub-days {
+  font-size: 120px;
+}
+.pk-sub-days small {
+  font-size: 34px;
+}
+.pk-tag2 {
+  left: 24px;
+  top: calc(var(--cy, 64%) + 18px);
+  width: 290px;
+  transform: rotate(-2deg);
+  transform-origin: 0 0;
+}
+.pk-sub-gift {
+  min-height: 430px;
+}
+.pk-tag-word .pk-tag-num {
+  font-size: 38px;
+  line-height: 1;
+}
 /* в шапке страницы главная кнопка тушью: хурма уже у подарка (один акцент на экран) */
-.pk.pk-page > div > a[class~="bg-accent-500"] { background: #16203c !important; color: #f2f2ef !important; border: 1.5px solid #16203c !important; box-shadow: 3px 3px 0 #e0702b !important; }
-html.dark .pk.pk-page > div > a[class~="bg-accent-500"] { background: #f2f2ef !important; color: #16203c !important; border-color: #f2f2ef !important; }
-.pk-tag2 .og-ticket-autopay > div { padding: 0; gap: 12px; }
-.pk-tag2 .og-ticket-autopay .text-sm { font-size: 15px; }
-.pk-tag2 .og-ticket-autopay .text-dark-50, .pk-tag2 .og-ticket-autopay .text-sm { color: #16203c !important; }
-.pk-tag2 .og-ticket-autopay .text-dark-400, .pk-tag2 .og-ticket-autopay [class*="text-[11px]"] { color: #5b6078 !important; }
-.pk-hot { background: #be3a22 !important; color: #fff !important; }
-.pk-hot .og-eyebrow, .pk-hot .og-sm { color: #fff !important; }
-.pk-hot .pk-ribbon > i { background: #fff; }
-.pk-ribbon-free { background: repeating-linear-gradient(-45deg, rgba(224, 112, 43, 0.6) 0 2px, transparent 2px 9px); }
-.pk-inkpl .pk-refresh { color: inherit; border-color: currentColor; }
-.pk .og-sub-link code { background: var(--og-plate); }
+.pk.pk-page > div > a[class~="bg-accent-500"] {
+  background: #16203c !important;
+  color: #f2f2ef !important;
+  border: 1.5px solid #16203c !important;
+  box-shadow: 3px 3px 0 #e0702b !important;
+}
+html.dark .pk.pk-page > div > a[class~="bg-accent-500"] {
+  background: #f2f2ef !important;
+  color: #16203c !important;
+  border-color: #f2f2ef !important;
+}
+.pk-tag2 .og-ticket-autopay > div {
+  padding: 0;
+  gap: 12px;
+}
+.pk-tag2 .og-ticket-autopay .text-sm {
+  font-size: 15px;
+}
+.pk-tag2 .og-ticket-autopay .text-dark-50,
+.pk-tag2 .og-ticket-autopay .text-sm {
+  color: #16203c !important;
+}
+.pk-tag2 .og-ticket-autopay .text-dark-400,
+.pk-tag2 .og-ticket-autopay [class*="text-[11px]"] {
+  color: #5b6078 !important;
+}
+.pk-hot {
+  background: #be3a22 !important;
+  color: #fff !important;
+}
+.pk-hot .og-eyebrow,
+.pk-hot .og-sm {
+  color: #fff !important;
+}
+.pk-hot .pk-ribbon > i {
+  background: #fff;
+}
+.pk-ribbon-free {
+  background: repeating-linear-gradient(-45deg, rgba(224, 112, 43, 0.6) 0 2px, transparent 2px 9px);
+}
+.pk-inkpl .pk-refresh {
+  color: inherit;
+  border-color: currentColor;
+}
+.pk .og-sub-link code {
+  background: var(--og-plate);
+}
 
 @media (max-width: 1023px) {
-  .pk-sub-gift { min-height: 0; }
-  .pk-sub-days { font-size: 92px; }
-  .pk-tag2 { position: relative; left: auto; top: auto; width: calc(90% - 30px); align-self: flex-start; margin: 0 0 8px; transform: rotate(-1.5deg); }
+  .pk-sub-gift {
+    min-height: 0;
+  }
+  .pk-sub-days {
+    font-size: 92px;
+  }
+  .pk-tag2 {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: calc(90% - 30px);
+    align-self: flex-start;
+    margin: 0 0 8px;
+    transform: rotate(-1.5deg);
+  }
   .pk-board {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     box-shadow: 4px 4px 0 var(--pk-shadow);
@@ -427,4 +491,173 @@ html.dark .pk.pk-page > div > a[class~="bg-accent-500"] { background: #f2f2ef !i
   .pk * {
     transition: none !important;
   }
+}
+
+/* устройства: места по тарифу квадратиками на хурме */
+.pk-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.pk-slots li {
+  width: 34px;
+  height: 34px;
+  border: 1.5px dashed #16203c;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.pk-slots li.pk-on {
+  border-style: solid;
+  background: #16203c;
+}
+.pk .og-devices + .og-devices {
+  margin-top: 20px;
+}
+.pk-pers .og-btn-sm.pk-btn-onp {
+  min-height: 44px;
+}
+
+/* устройства: места по тарифу квадратиками на хурме */
+.pk-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.pk-slots li {
+  width: 34px;
+  height: 34px;
+  border: 1.5px dashed #16203c;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.pk-slots li.pk-on {
+  border-style: solid;
+  background: #16203c;
+}
+.pk .og-devices + .og-devices {
+  margin-top: 20px;
+}
+.pk-pers .og-btn-sm.pk-btn-onp {
+  min-height: 44px;
+}
+
+/* подключение: шапка - полоса хурмы со шнуром по нижнему краю */
+.pk-cn-band {
+  position: relative;
+  padding: 20px 22px 26px;
+  border: 1.5px solid var(--og-line);
+  border-radius: 14px;
+  background: var(--pk-pers);
+  color: var(--pk-ink);
+  box-shadow: 6px 6px 0 var(--pk-shadow);
+  overflow: hidden;
+}
+.pk-cn-band .og-eyebrow {
+  color: var(--pk-ink);
+}
+.pk-cn-band .pk-cord-h {
+  top: auto;
+  bottom: 6px;
+  transform: none;
+}
+.pk-cn-band .og-cn-back {
+  border-color: #16203c;
+  color: #16203c;
+  background: transparent;
+}
+.og-cn.pk .og-btn:not(.og-btn-ghost) {
+  background: #16203c;
+  color: #f2f2ef;
+  border-color: #16203c;
+  box-shadow: 3px 3px 0 var(--pk-pers);
+}
+html.dark .og-cn.pk .og-btn:not(.og-btn-ghost) {
+  background: #f2f2ef;
+  color: #16203c;
+  border-color: #f2f2ef;
+}
+
+/* вход: правая колонка - подарок с девизом сайта */
+.pk-login-gift {
+  min-height: 100%;
+  border-radius: 14px;
+  border: 1.5px solid var(--og-line);
+  box-shadow: 6px 6px 0 var(--pk-shadow);
+}
+.pk-login-gift h2 {
+  max-width: 14ch;
+}
+.pk-login-gift h2 em {
+  display: block;
+}
+.pk-login-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+  max-width: calc(var(--cx, 72%) - 30px);
+}
+.pk-login-list li {
+  display: grid;
+  gap: 2px;
+  padding-left: 18px;
+  position: relative;
+  font-size: 15px;
+}
+.pk-login-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 8px;
+  height: 8px;
+  background: #16203c;
+  transform: rotate(45deg);
+}
+.pk-login-list span {
+  opacity: 0.9;
+}
+
+/* баланс и друзья: подарок над стоковыми блоками */
+.pk-page-gift {
+  min-height: 260px;
+}
+.pk-page-gift .pk-lead {
+  max-width: 52ch;
+}
+@media (max-width: 1023px) {
+  .pk-page-gift {
+    min-height: 0;
+  }
+}
+.og-cn.pk .og-cn-rec { color: var(--pk-on-pale); }
+
+/* вход: колонка шире, заголовок в две строки, шнур только по нижнему краю */
+.og.og-login-aside.pk {
+  width: 420px;
+}
+.pk-login-gift h2 {
+  max-width: none;
+  font-size: 44px;
+}
+.pk-login-gift .pk-cord-v,
+.pk-login-gift .pk-knot {
+  display: none;
+}
+.pk-login-gift {
+  padding-bottom: 44px;
+}
+.pk-login-list {
+  max-width: none;
+}
+.pk-page-gift {
+  min-height: 280px;
+}
+
+/* узел шнура рисунком: белая подложка петель, тушь поверх, узелок */
+.pk-knot {
+  display: block;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 40'%3E%3Cpath d='M37 20c-10-14-30-16-32-6s20 10 32 6c10 6 32 8 32-4s-22-10-32 4z' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Cpath d='M37 20c-10-14-30-16-32-6s20 10 32 6c10 6 32 8 32-4s-22-10-32 4z' fill='none' stroke='%2316203C' stroke-width='1.4'/%3E%3Ccircle cx='37' cy='20' r='5' fill='%2316203C'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }

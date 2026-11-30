@@ -36,14 +36,18 @@ export default function Devices() {
   const many = subscriptions.length > 1;
 
   return (
-    <div className="og og-wide">
+    <div className="og og-wide pk">
       <div className="og-page-head">
         <div style={{ minWidth: 0 }}>
           <div className="og-eyebrow">{t('origami.devicesPage.eyebrow')}</div>
           <h1 className="og-h1 og-h1-panel">{t('origami.devicesPage.title')}</h1>
         </div>
         {subscriptions.length > 0 && (
-          <Link to="/add-device" className="og-btn og-page-head-btn" data-testid="devices-add">
+          <Link
+            to="/add-device"
+            className="og-btn pk-btn-ink og-page-head-btn"
+            data-testid="devices-add"
+          >
             <PlusIcon className="h-5 w-5" />
             {t('origami.devicesPage.add')}
           </Link>
@@ -153,182 +157,187 @@ function SubscriptionDevices({
   });
 
   return (
-    <section className="og-w og-devices" data-testid="devices-sub">
-      <div className="og-w-head">
+    <div className="pk-board og-devices" data-testid="devices-sub">
+      <section className="pk-pl pk-pers pk-c4" data-testid="devices-slots">
         <span className="og-eyebrow">
           {showTitle && item.tariff_name
             ? `${item.tariff_name} · ${t('origami.overview.devices')}`
-            : t('origami.devicesPage.connected')}
+            : t('origami.podarok.slots')}
         </span>
-        {free !== null && (
-          <span className="og-sm">
-            {free === 0
-              ? t('origami.overview.devicesFull')
-              : t('origami.overview.devicesFree', { count: free })}
-          </span>
-        )}
-      </div>
-      <div className="og-devices-count">
-        <div className="og-w-val">
-          {total}
-          {limit > 0 ? (
-            <small>{t('origami.overview.of', { limit })}</small>
-          ) : (
-            <small>{t('origami.devicesPage.unlimited')}</small>
-          )}
+        <div className="pk-big">
+          {free !== null ? free : total}
+          <small>
+            {free === null
+              ? t('origami.devicesPage.unlimited')
+              : free === 0
+                ? t('origami.podarok.slotsNone')
+                : t('origami.podarok.slotsFree')}
+          </small>
         </div>
+        {limit > 0 && limit <= 10 && (
+          <ul
+            className="pk-slots"
+            aria-label={t('origami.podarok.devicesHead', { used: total, limit })}
+          >
+            {Array.from({ length: limit }, (_, i) => (
+              <li key={i} className={i < total ? 'pk-on' : ''} />
+            ))}
+          </ul>
+        )}
+        {limit > 10 && (
+          <p className="og-sm" style={{ marginTop: 10 }}>
+            {t('origami.podarok.devicesHead', { used: total, limit })}
+          </p>
+        )}
         {canBuy && !buying && (
           <button
             type="button"
-            className={`og-btn og-btn-sm${free === 0 ? '' : ' og-btn-ghost'}`}
+            className="og-btn og-btn-sm pk-btn-onp"
+            style={{ marginTop: 16 }}
             data-testid="devices-buy"
             onClick={() => setBuying(true)}
           >
             {t('origami.devicesPage.topUp')}
           </button>
         )}
-      </div>
-      {limit > 0 && (
-        <div className="og-meter" aria-hidden="true">
-          <i style={{ width: `${Math.min(100, Math.round((total / limit) * 100))}%` }} />
-        </div>
-      )}
-
-      {canBuy && buying && (
-        <div className="og-devices-buy">
-          <DeviceTopupSheet
-            open
-            onOpen={() => setBuying(true)}
-            onClose={() => setBuying(false)}
-            subscription={item}
-            subscriptionId={item.id}
-            devicesToAdd={devicesToAdd}
-            onDevicesToAddChange={setDevicesToAdd}
-            purchaseOptions={purchaseOptions}
-            isDark={isDark}
-          />
-        </div>
-      )}
-
-      <div className="og-devices-list">
-        {isLoading ? (
-          <p className="og-sm">{t('origami.common.loading')}</p>
-        ) : devices.length === 0 ? (
-          <div className="og-devices-empty" data-testid="devices-empty">
-            <p className="og-sm">{t('origami.devicesPage.empty')}</p>
-            <Link to="/add-device" className="og-btn og-btn-sm og-devices-cta">
-              <PlusIcon className="h-5 w-5" />
-              {t('origami.devicesPage.add')}
-            </Link>
+      </section>
+      <section className="pk-pl pk-white pk-c8">
+        {canBuy && buying && (
+          <div className="og-devices-buy">
+            <DeviceTopupSheet
+              open
+              onOpen={() => setBuying(true)}
+              onClose={() => setBuying(false)}
+              subscription={item}
+              subscriptionId={item.id}
+              devicesToAdd={devicesToAdd}
+              onDevicesToAddChange={setDevicesToAdd}
+              purchaseOptions={purchaseOptions}
+              isDark={isDark}
+            />
           </div>
-        ) : (
-          devices.map((d) => {
-            const isEditing = editing === d.hwid;
-            return (
-              <DeviceRow
-                key={d.hwid}
-                device={d}
-                lang={lang}
-                actions={
-                  isEditing ? (
-                    <>
-                      <button
-                        type="button"
-                        className="og-icon-btn"
-                        onClick={() => save(d.hwid)}
-                        disabled={rename.isPending}
-                        aria-label={t('subscription.renameDeviceSave', 'Сохранить')}
-                        title={t('subscription.renameDeviceSave', 'Сохранить')}
-                      >
-                        <CheckIcon className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        className="og-icon-btn"
-                        onClick={() => setEditing(null)}
-                        disabled={rename.isPending}
-                        aria-label={t('subscription.renameDeviceCancel', 'Отмена')}
-                        title={t('subscription.renameDeviceCancel', 'Отмена')}
-                      >
-                        <XIcon className="h-4 w-4" />
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        className="og-icon-btn"
-                        onClick={() => startEdit(d)}
-                        aria-label={t('subscription.renameDevice', 'Переименовать')}
-                        title={t('subscription.renameDevice', 'Переименовать')}
-                      >
-                        <PencilIcon className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        className="og-icon-btn"
-                        disabled={remove.isPending}
-                        onClick={async () => {
-                          const ok = await confirm(
-                            t('subscription.confirmDeleteDevice'),
-                            t('subscription.deleteDevice'),
-                            t('subscription.deleteDevice'),
-                          );
-                          if (ok) remove.mutate(d.hwid);
-                        }}
-                        aria-label={t('subscription.deleteDevice')}
-                        title={t('subscription.deleteDevice')}
-                      >
-                        <TrashIcon className="h-4 w-4" />
-                      </button>
-                    </>
-                  )
-                }
-              >
-                {isEditing ? (
-                  <input
-                    type="text"
-                    className="og-dev-input"
-                    autoFocus
-                    value={name}
-                    maxLength={DEVICE_ALIAS_MAX_LENGTH}
-                    placeholder={d.device_model || d.platform}
-                    aria-label={t('subscription.renameDevice', 'Переименовать')}
-                    onChange={(e) => setName(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        save(d.hwid);
-                      } else if (e.key === 'Escape') {
-                        e.preventDefault();
-                        setEditing(null);
-                      }
-                    }}
-                  />
-                ) : undefined}
-              </DeviceRow>
-            );
-          })
         )}
-      </div>
 
-      {devices.length > 1 && (
-        <button
-          type="button"
-          className="og-link og-link-danger og-devices-clear"
-          disabled={removeAll.isPending}
-          onClick={async () => {
-            const ok = await confirm(
-              t('subscription.confirmDeleteAllDevices'),
-              t('subscription.deleteAllDevices'),
-              t('subscription.deleteAllDevices'),
-            );
-            if (ok) removeAll.mutate();
-          }}
-        >
-          {t('origami.devicesPage.removeAll')}
-        </button>
-      )}
-    </section>
+        <div className="og-devices-list">
+          {isLoading ? (
+            <p className="og-sm">{t('origami.common.loading')}</p>
+          ) : devices.length === 0 ? (
+            <div className="og-devices-empty" data-testid="devices-empty">
+              <p className="og-sm">{t('origami.devicesPage.empty')}</p>
+              <Link to="/add-device" className="og-btn og-btn-sm og-devices-cta">
+                <PlusIcon className="h-5 w-5" />
+                {t('origami.devicesPage.add')}
+              </Link>
+            </div>
+          ) : (
+            devices.map((d) => {
+              const isEditing = editing === d.hwid;
+              return (
+                <DeviceRow
+                  key={d.hwid}
+                  device={d}
+                  lang={lang}
+                  actions={
+                    isEditing ? (
+                      <>
+                        <button
+                          type="button"
+                          className="og-icon-btn"
+                          onClick={() => save(d.hwid)}
+                          disabled={rename.isPending}
+                          aria-label={t('subscription.renameDeviceSave', 'Сохранить')}
+                          title={t('subscription.renameDeviceSave', 'Сохранить')}
+                        >
+                          <CheckIcon className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          className="og-icon-btn"
+                          onClick={() => setEditing(null)}
+                          disabled={rename.isPending}
+                          aria-label={t('subscription.renameDeviceCancel', 'Отмена')}
+                          title={t('subscription.renameDeviceCancel', 'Отмена')}
+                        >
+                          <XIcon className="h-4 w-4" />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="og-icon-btn"
+                          onClick={() => startEdit(d)}
+                          aria-label={t('subscription.renameDevice', 'Переименовать')}
+                          title={t('subscription.renameDevice', 'Переименовать')}
+                        >
+                          <PencilIcon className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          className="og-icon-btn"
+                          disabled={remove.isPending}
+                          onClick={async () => {
+                            const ok = await confirm(
+                              t('subscription.confirmDeleteDevice'),
+                              t('subscription.deleteDevice'),
+                              t('subscription.deleteDevice'),
+                            );
+                            if (ok) remove.mutate(d.hwid);
+                          }}
+                          aria-label={t('subscription.deleteDevice')}
+                          title={t('subscription.deleteDevice')}
+                        >
+                          <TrashIcon className="h-4 w-4" />
+                        </button>
+                      </>
+                    )
+                  }
+                >
+                  {isEditing ? (
+                    <input
+                      type="text"
+                      className="og-dev-input"
+                      autoFocus
+                      value={name}
+                      maxLength={DEVICE_ALIAS_MAX_LENGTH}
+                      placeholder={d.device_model || d.platform}
+                      aria-label={t('subscription.renameDevice', 'Переименовать')}
+                      onChange={(e) => setName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          save(d.hwid);
+                        } else if (e.key === 'Escape') {
+                          e.preventDefault();
+                          setEditing(null);
+                        }
+                      }}
+                    />
+                  ) : undefined}
+                </DeviceRow>
+              );
+            })
+          )}
+        </div>
+
+        {devices.length > 1 && (
+          <button
+            type="button"
+            className="og-link og-link-danger og-devices-clear"
+            disabled={removeAll.isPending}
+            onClick={async () => {
+              const ok = await confirm(
+                t('subscription.confirmDeleteAllDevices'),
+                t('subscription.deleteAllDevices'),
+                t('subscription.deleteAllDevices'),
+              );
+              if (ok) removeAll.mutate();
+            }}
+          >
+            {t('origami.devicesPage.removeAll')}
+          </button>
+        )}
+      </section>
+    </div>
   );
 }

@@ -1,0 +1,78 @@
+import { useTranslation } from 'react-i18next';
+import { registerOrigamiLocales } from '../i18n';
+import Gift from './Gift';
+
+registerOrigamiLocales();
+
+/** «Баланс» в панели: сумма на подарке вместо стоковой карточки. Пополнение и история ниже - стоковые. */
+export function BalanceGift({ amount, currency }: { amount: string; currency: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="og pk og-wide">
+      <div className="pk-board" style={{ marginTop: 0 }}>
+        <Gift
+          className="pk-c12 pk-page-gift"
+          cx={86} cy={88}
+          label={t('origami.podarok.balanceEb')}
+          testId="balance-gift"
+        >
+          <div className="og-eyebrow">{t('origami.podarok.balanceEb')}</div>
+          <div className="pk-big pk-sub-days">
+            {amount}
+            <small>{currency}</small>
+          </div>
+          <p className="pk-lead">{t('origami.podarok.balanceLead')}</p>
+        </Gift>
+      </div>
+    </div>
+  );
+}
+
+/** «Друзья» в панели (простая схема «процент с платежей»): приглашение на подарке, число друзей - тёмная плоскость. */
+export function FriendsGift({
+  total,
+  active,
+  earned,
+  percent,
+}: {
+  total: number;
+  active: number;
+  earned: string;
+  percent: number;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="og pk og-wide">
+      <div className="pk-board" style={{ marginTop: 0 }}>
+        <Gift
+          className="pk-c8 pk-page-gift"
+          cx={74}
+          cy={62}
+          label={t('origami.podarok.friendsEb')}
+          testId="friends-gift"
+          tag={{
+            label: t('origami.podarok.friendsTag'),
+            value: earned,
+            note: t('origami.podarok.friendsTagNote'),
+          }}
+        >
+          <div className="og-eyebrow">{t('origami.podarok.friendsEb')}</div>
+          <h2>
+            {t('origami.podarok.friendsTitle')} <em>{t('origami.podarok.friendsAccent')}</em>
+          </h2>
+          <p className="pk-lead">{t('origami.podarok.friendsLead', { percent })}</p>
+        </Gift>
+        <section className="pk-pl pk-inkpl pk-c4" data-testid="friends-count">
+          <div className="og-eyebrow">{t('origami.podarok.friendsCountEb')}</div>
+          <div className="pk-big">
+            {total}
+            <small>{t('origami.podarok.friendsActive', { count: active })}</small>
+          </div>
+          <p className="og-sm" style={{ marginTop: 12 }}>
+            {t('origami.podarok.friendsCountNote', { percent })}
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}

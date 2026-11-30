@@ -31,16 +31,9 @@ export interface GiftProps {
   extra?: ReactNode;
 }
 
-/** Узел мидзухики: две петли и узелок. Чисто декоративный. */
+/** Узел мидзухики: две петли и узелок (рисунок в podarok.css). Чисто декоративный. */
 export function Knot() {
-  const d = 'M37 20c-10-14-30-16-32-6s20 10 32 6c10 6 32 8 32-4s-22-10-32 4z';
-  return (
-    <svg className="pk-knot" viewBox="0 0 74 40" aria-hidden="true">
-      <path d={d} fill="none" stroke="#fff" strokeWidth="2.4" />
-      <path d={d} fill="none" stroke="#16203C" strokeWidth="1.4" />
-      <circle cx="37" cy="20" r="5" fill="#16203C" />
-    </svg>
-  );
+  return <span className="pk-knot" aria-hidden="true" />;
 }
 
 export function GiftTagView({ tag, className = '' }: { tag: GiftTag; className?: string }) {

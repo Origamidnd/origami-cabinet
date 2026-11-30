@@ -1,3 +1,5 @@
+import { ORIGAMI_SHELL } from '../origami/shell/config';
+import { BalanceGift } from '../origami/podarok/PageGifts';
 import { uiLocale } from '@/utils/uiLocale';
 import { useState, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -182,13 +184,21 @@ export default function Balance() {
           decoration (DESIGN.md Tunable-but-Scarce Rule) and read as the
           SaaS hero-metric template. */}
       <motion.div variants={staggerItem}>
-        <Card>
-          <div className="mb-2 text-sm text-dark-400">{t('balance.currentBalance')}</div>
-          <div className="font-display text-4xl font-black text-dark-50 sm:text-5xl">
-            {formatAmount(balanceData?.balance_rubles || 0)}
-            <span className="ml-2 text-2xl text-dark-400">{currencySymbol}</span>
-          </div>
-        </Card>
+        {/* Origami: в панели сумма на «подарке» (ЛК v2), в остальных оболочках стоковая карточка */}
+        {ORIGAMI_SHELL === 'panel' ? (
+          <BalanceGift
+            amount={formatAmount(balanceData?.balance_rubles || 0)}
+            currency={currencySymbol}
+          />
+        ) : (
+          <Card>
+            <div className="mb-2 text-sm text-dark-400">{t('balance.currentBalance')}</div>
+            <div className="font-display text-4xl font-black text-dark-50 sm:text-5xl">
+              {formatAmount(balanceData?.balance_rubles || 0)}
+              <span className="ml-2 text-2xl text-dark-400">{currencySymbol}</span>
+            </div>
+          </Card>
+        )}
       </motion.div>
 
       {/* Promo Code Section */}
