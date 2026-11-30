@@ -9,6 +9,8 @@ import { daysSince, longDate, relativeDaysAgo, trafficPercent } from '../home/fo
 import { registerOrigamiLocales } from '../i18n';
 import Sparkline from '@/components/dashboard/Sparkline';
 import { type LkExtras, sortServers } from './extras';
+import Gift, { type GiftTag } from '../podarok/Gift';
+import { giftKind } from '../podarok/giftKind';
 
 registerOrigamiLocales();
 
@@ -66,7 +68,6 @@ export default function OverviewWidgets({
   onDismiss,
 }: OverviewProps) {
   const { t } = useTranslation();
-  const expired = state === 'renew';
   const total = devices?.total ?? 0;
   const limit = devices?.device_limit ?? sub.device_limit;
   const free = Math.max(0, limit - total);
@@ -78,7 +79,6 @@ export default function OverviewWidgets({
   const sorted = extras && extras.servers.length > 0 ? sortServers(extras.servers, Infinity) : null;
   const servers = sorted && (allServers ? sorted : sorted.slice(0, SERVERS_SHOWN));
   const onlineCount = extras ? extras.servers.filter((s) => s.online).length : 0;
-  const row2 = 1 + (servers ? 1 : 0) + (referral ? 1 : 0);
 
   const devicesSub =
     total === 0
@@ -87,93 +87,107 @@ export default function OverviewWidgets({
         ? t('origami.overview.devicesFull')
         : t('origami.overview.devicesFree', { count: free });
 
+  const kind = giftKind(state, sub);
+  const lead = (() => {
+    if (kind === 'expired')
+      return ago === null
+        ? t('origami.podarok.expired.leadNoDate')
+        : t('origami.podarok.expired.lead', { when: capitalize(relativeDaysAgo(ago, lang)) });
+    if (kind === 'urgent')
+      return sub.autopay_enabled
+        ? t('origami.podarok.urgent.leadAuto')
+        : t('origami.podarok.urgent.leadManual', { date: until });
+    return t(`origami.podarok.${kind}.lead`, { date: until });
+  })();
+  const tag: GiftTag | null =
+    kind === 'expired'
+      ? null
+      : {
+          label: t('origami.podarok.tagLeft'),
+          value: String(Math.max(0, sub.days_left || 0)),
+          unit: t('origami.strip.left_unit'),
+          note: until ? t('origami.podarok.tagUntil', { date: until }) : undefined,
+          stamp:
+            kind === 'urgent'
+              ? t('origami.podarok.stampSoon')
+              : sub.is_trial
+                ? t('origami.podarok.stampTrial')
+                : t('origami.podarok.stampActive'),
+        };
+  const renewHref = `/subscriptions/${sub.id}/renew`;
+  const actions =
+    kind === 'new' ? (
+      <>
+        <button type="button" className="og-btn pk-btn-ink" onClick={onConnect}>
+          <PlusIcon className="h-5 w-5" />
+          {t('origami.overview.connect.button')}
+        </button>
+        <button type="button" className="og-link" onClick={onDismiss}>
+          {t('origami.wizard.dismiss')}
+        </button>
+      </>
+    ) : kind === 'expired' ? (
+      <>
+        <Link to={renewHref} className="og-btn">
+          {t('origami.overview.extend')}
+        </Link>
+        <Link to="/subscription/purchase" className="og-btn og-btn-ghost">
+          {t('origami.overview.changePlan')}
+        </Link>
+      </>
+    ) : (
+      <>
+        <Link to={renewHref} className="og-btn pk-btn-ink">
+          {t('origami.overview.extend')}
+        </Link>
+        <button type="button" className="og-btn pk-btn-onp" onClick={onConnect}>
+          {t('origami.overview.connect.button')}
+        </button>
+      </>
+    );
+  const used = sub.traffic_used_gb.toLocaleString(lang, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+
   return (
-    <div className="og og-wide">
+    <div className="og og-wide pk">
       <div className="og-eyebrow">
         {name ? t('origami.overview.eyebrow', { name }) : t('origami.overview.eyebrowNoName')}
       </div>
       <h1 className="og-h1 og-h1-panel">{t('origami.overview.title')}</h1>
 
-      {state === 'wizard' && (
-        <section
-          className="og-plate og-plate-fold og-pad og-connect-banner"
-          data-testid="connect-banner"
+      <div className="pk-board">
+        <Gift
+          open={kind === 'expired'}
+          className="pk-c8"
+          label={t('origami.overview.subscription')}
+          testId="widget-subscription"
+          tag={tag}
+          actions={actions}
         >
-          <div className="og-eyebrow">{t('origami.overview.connect.eyebrow')}</div>
-          <h2 className="og-h2 og-banner-title">{t('origami.overview.connect.title')}</h2>
-          <p className="og-sm">{t('origami.overview.connect.text')}</p>
-          <div className="og-row og-row-start" style={{ marginTop: 16, gap: 20 }}>
-            <button type="button" className="og-btn og-btn-lg og-banner-btn" onClick={onConnect}>
-              <PlusIcon className="h-5 w-5" />
-              {t('origami.overview.connect.button')}
-            </button>
-            <button type="button" className="og-link" onClick={onDismiss}>
-              {t('origami.wizard.dismiss')}
-            </button>
+          <div className="og-eyebrow">
+            {sub.tariff_name
+              ? t('origami.podarok.eyebrow', { name: sub.tariff_name })
+              : t('origami.podarok.eyebrowNoTariff')}
           </div>
-        </section>
-      )}
+          <h2 data-kind={kind}>
+            {t(`origami.podarok.${kind}.title`)} <em>{t(`origami.podarok.${kind}.accent`)}</em>
+          </h2>
+          <p className="pk-lead">{lead}</p>
+        </Gift>
 
-      <div className="og-grid4">
-        <section className="og-w og-w-wide" data-testid="widget-subscription">
-          <div className="og-w-head">
-            <span className="og-eyebrow">{t('origami.overview.subscription')}</span>
-            {expired ? (
-              <span className="og-tag og-tag-warn">
-                {ago === null
-                  ? t('origami.renew.expiredNoDate')
-                  : t('origami.renew.expired', { when: relativeDaysAgo(ago, lang) })}
-              </span>
-            ) : (
-              <span className="og-tag og-tag-ok">
-                {sub.is_trial ? t('origami.overview.trial') : t('origami.overview.active')}
-              </span>
-            )}
-          </div>
-          {expired ? (
-            <div className="og-w-val og-w-val-word">{t('origami.overview.expiredTitle')}</div>
-          ) : (
-            <div className="og-w-val">
-              {sub.days_left}
-              <small>{t('origami.strip.left_unit')}</small>
-            </div>
-          )}
-          <div className="og-sm">
-            {[!expired && until ? t('origami.summary.until', { date: until }) : '', sub.tariff_name]
-              .filter(Boolean)
-              .join(', ')}
-          </div>
-          <Link
-            to={`/subscriptions/${sub.id}/renew`}
-            className="og-btn og-btn-sm og-btn-block og-w-btn"
-          >
-            {t('origami.overview.extend')}
-          </Link>
-          {expired && (
-            <Link to="/subscription/purchase" className="og-link og-w-link">
-              {t('origami.overview.changePlan')}
-            </Link>
-          )}
-        </section>
-
-        <section className="og-w og-w-wide" data-testid="widget-traffic">
-          <div className="og-w-head">
-            <span className="og-eyebrow">{t('origami.overview.traffic')}</span>
-          </div>
-          <div className="og-w-val">
-            {unlimited
-              ? '∞'
-              : sub.traffic_used_gb.toLocaleString(lang, {
-                  minimumFractionDigits: 1,
-                  maximumFractionDigits: 1,
-                })}
-            {!unlimited && (
+        <section className="pk-pl pk-inkpl pk-c4" data-testid="widget-traffic">
+          <div className="og-eyebrow">{t('origami.overview.traffic')}</div>
+          <div className="pk-big">
+            {kind === 'expired' ? '—' : unlimited ? '∞' : used}
+            {kind !== 'expired' && !unlimited && (
               <small>
-                / {sub.traffic_limit_gb} {t('common.units.gb')}
+                {t('origami.overview.of', { limit: sub.traffic_limit_gb })} {t('common.units.gb')}
               </small>
             )}
           </div>
-          {spark && (
+          {spark && kind !== 'expired' && (
             <div
               className="og-spark"
               role="img"
@@ -188,70 +202,100 @@ export default function OverviewWidgets({
               />
             </div>
           )}
-          {!unlimited && (
-            <div className="og-meter" role="presentation">
+          {!unlimited && kind !== 'expired' && (
+            <div className="pk-ribbon" role="presentation">
               <i style={{ width: `${trafficPercent(sub)}%` }} />
             </div>
           )}
-          <div className="og-sm">
-            {unlimited
-              ? t('origami.summary.unlimited')
-              : t('origami.overview.trafficUsed', { pct: trafficPercent(sub) })}
+          <p className="og-sm" style={{ marginTop: 12 }}>
+            {kind === 'expired'
+              ? t('origami.podarok.trafficOff')
+              : kind === 'new'
+                ? t('origami.podarok.trafficZero')
+                : unlimited
+                  ? t('origami.summary.unlimited')
+                  : t('origami.overview.trafficUsed', { pct: trafficPercent(sub) })}
+          </p>
+        </section>
+
+        <section className="pk-pl pk-pale pk-c3" data-testid="widget-balance">
+          <div className="og-eyebrow">{t('origami.overview.balance')}</div>
+          <div className="pk-val">{balanceText ?? '-'}</div>
+          <div className="og-row og-row-start" style={{ marginTop: 14, gap: 16 }}>
+            <Link to="/balance/top-up" className="og-btn og-btn-sm og-btn-ghost">
+              {t('origami.overview.topup')}
+            </Link>
+            <Link to="/balance/top-up?promo=1" className="og-link og-w-promo">
+              {t('origami.promo.toggle')}
+            </Link>
           </div>
         </section>
 
         <section
-          className={`og-w ${state === 'wizard' ? 'og-w-hot' : ''}`}
-          data-testid="widget-devices"
+          className={`pk-pl pk-white ${referral ? 'pk-c6' : 'pk-c9'}`}
+          data-testid="widget-my-devices"
         >
-          <div className="og-w-head">
-            <span className="og-eyebrow">{t('origami.overview.devices')}</span>
+          <div className="pk-row">
+            <span className="og-eyebrow">
+              {limit > 0
+                ? t('origami.podarok.devicesHead', { used: total, limit })
+                : t('origami.podarok.devicesHeadUnlimited', { used: total })}
+            </span>
+            <Link to="/devices" className="og-link og-w-all">
+              {t('origami.overview.all')}
+            </Link>
           </div>
-          <div className="og-w-val">
-            {total}
-            {limit > 0 && <small>{t('origami.overview.of', { limit })}</small>}
-          </div>
-          <div className="og-sm">{devicesSub}</div>
-          <button
-            type="button"
-            className="og-btn og-btn-sm og-btn-block og-btn-ghost og-w-btn"
-            onClick={onConnect}
-          >
-            <PlusIcon className="h-5 w-5" />
-            {t('origami.overview.connect.short')}
-          </button>
+          {devices && devices.devices.length > 0 ? (
+            devices.devices
+              .slice(0, 4)
+              .map((d) => <DeviceRow key={d.hwid} device={d} lang={lang} />)
+          ) : (
+            <p className="og-sm" style={{ marginTop: 10 }}>
+              {total === 0 ? t('origami.overview.devicesNone') : t('origami.summary.noDevices')}
+            </p>
+          )}
+          {total > 0 && limit > 0 && (
+            <p className="og-sm" style={{ marginTop: 8 }}>
+              {devicesSub}
+            </p>
+          )}
         </section>
 
-        <section className="og-w" data-testid="widget-balance">
-          <div className="og-w-head">
-            <span className="og-eyebrow">{t('origami.overview.balance')}</span>
-          </div>
-          <div className="og-w-val og-w-val-text">{balanceText ?? '-'}</div>
-          <Link
-            to="/balance/top-up"
-            className="og-btn og-btn-sm og-btn-block og-btn-ghost og-w-btn"
-          >
-            {t('origami.overview.topup')}
-          </Link>
-          <Link to="/balance/top-up?promo=1" className="og-link og-w-link og-w-promo">
-            {t('origami.promo.toggle')}
-          </Link>
-        </section>
-      </div>
+        {referral && (
+          <section className="pk-pl pk-paper pk-c3 pk-valley-l" data-testid="widget-friends">
+            <div className="og-eyebrow">{t('origami.overview.friends')}</div>
+            <div className="pk-val">
+              {referral.total}
+              <small>{t('origami.overview.friendsActive', { count: referral.active })}</small>
+            </div>
+            <p className="og-sm" style={{ marginTop: 6 }}>
+              {t('origami.overview.friendsEarned', {
+                earned: referral.earnedText,
+                percent: referral.percent,
+              })}
+            </p>
+            <Link
+              to="/referral"
+              className="og-link"
+              style={{ marginTop: 10, display: 'inline-block' }}
+            >
+              {t('origami.overview.invite')}
+            </Link>
+          </section>
+        )}
 
-      <div className={row2 === 3 ? 'og-grid3' : `og-grid2 ${row2 === 1 ? 'og-grid2-one' : ''}`}>
         {servers && (
-          <section className="og-w" data-testid="widget-servers">
-            <div className="og-w-head">
+          <section className="pk-pl pk-white pk-c12 pk-valley-t" data-testid="widget-servers">
+            <div className="pk-row">
               <span className="og-eyebrow">{t('origami.overview.servers')}</span>
-              <span className="og-mono og-w-note">
+              <span className="og-sm og-w-note">
                 {t('origami.overview.serversOnline', {
                   online: onlineCount,
                   total: extras?.servers.length ?? 0,
                 })}
               </span>
             </div>
-            <ul className="og-srv">
+            <ul className="og-srv pk-srv">
               {servers.map((s) => (
                 <li key={s.name}>
                   <span
@@ -259,7 +303,7 @@ export default function OverviewWidgets({
                     aria-hidden="true"
                   />
                   <span className="og-srv-name">{s.name}</span>
-                  <span className="og-mono og-srv-ping">
+                  <span className="og-srv-ping">
                     {!s.online
                       ? t('origami.overview.serverOff')
                       : s.pingMs !== null
@@ -284,44 +328,6 @@ export default function OverviewWidgets({
             )}
           </section>
         )}
-        <section className="og-w" data-testid="widget-my-devices">
-          <div className="og-w-head">
-            <span className="og-eyebrow">{t('origami.overview.myDevices')}</span>
-            <Link to="/devices" className="og-link og-w-all">
-              {t('origami.overview.all')}
-            </Link>
-          </div>
-          {devices && devices.devices.length > 0 ? (
-            devices.devices
-              .slice(0, 4)
-              .map((d) => <DeviceRow key={d.hwid} device={d} lang={lang} />)
-          ) : (
-            <p className="og-sm" style={{ marginTop: 10 }}>
-              {total === 0 ? t('origami.overview.devicesNone') : t('origami.summary.noDevices')}
-            </p>
-          )}
-        </section>
-
-        {referral && (
-          <section className="og-w" data-testid="widget-friends">
-            <div className="og-w-head">
-              <span className="og-eyebrow">{t('origami.overview.friends')}</span>
-            </div>
-            <div className="og-w-val">
-              {referral.total}
-              <small>{t('origami.overview.friendsActive', { count: referral.active })}</small>
-            </div>
-            <div className="og-sm">
-              {t('origami.overview.friendsEarned', {
-                earned: referral.earnedText,
-                percent: referral.percent,
-              })}
-            </div>
-            <Link to="/referral" className="og-btn og-btn-sm og-btn-block og-btn-ghost og-w-btn">
-              {t('origami.overview.invite')}
-            </Link>
-          </section>
-        )}
       </div>
 
       <HelpBlock
@@ -331,4 +337,8 @@ export default function OverviewWidgets({
       />
     </div>
   );
+}
+
+function capitalize(s: string): string {
+  return s ? s[0].toUpperCase() + s.slice(1) : s;
 }

@@ -1,0 +1,430 @@
+/*
+ * ЛК v2, вариант A «Подарок» (docs/design/v2 в репозитории оформления). Доска из плоскостей встык, главная плоскость - подарок:
+ * хурма, шнур мидзухики (три нити), узел, бумажный ярлык срока с печатью. Хурма только у плоскостей, кнопки тушью.
+ * Цвета от токенов форка (--og-*) и палитры ЛК; фиксированные значения - только у бренда (хурма, тушь, бумага ярлыка).
+ */
+.pk {
+  --pk-pers: #e0702b;
+  --pk-ink: #16203c;
+  --pk-paper-tag: #ffffff;
+  --pk-on-pale: #f59b5b;
+  --pk-shadow: var(--og-shadow, #070b1c);
+}
+html.light .pk {
+  --pk-on-pale: #9a3f12;
+}
+
+/* доска: плоскости встык внутри одного контура со ступенчатой тенью */
+.pk-board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin-top: 20px;
+  border: 1.5px solid var(--og-line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 6px 6px 0 var(--pk-shadow);
+}
+html.dark .pk-board {
+  border-color: var(--og-crease);
+}
+.pk-pl {
+  position: relative;
+  min-width: 0;
+  padding: 22px 24px;
+}
+.pk-c12 {
+  grid-column: span 12;
+}
+.pk-c9 {
+  grid-column: span 9;
+}
+.pk-c8 {
+  grid-column: span 8;
+}
+.pk-c7 {
+  grid-column: span 7;
+}
+.pk-c6 {
+  grid-column: span 6;
+}
+.pk-c5 {
+  grid-column: span 5;
+}
+.pk-c4 {
+  grid-column: span 4;
+}
+.pk-c3 {
+  grid-column: span 3;
+}
+.pk-pers {
+  background: var(--pk-pers);
+  color: var(--pk-ink);
+}
+.pk-pers .og-eyebrow {
+  color: var(--pk-ink);
+}
+.pk-inkpl {
+  background: var(--og-text);
+  color: rgb(var(--color-dark-950));
+}
+.pk-inkpl .og-eyebrow {
+  color: var(--pk-pers);
+}
+html.dark .pk-inkpl .og-eyebrow {
+  color: #9a3f12;
+}
+.pk-inkpl .og-sm {
+  color: inherit;
+}
+.pk-pale {
+  background: var(--og-pale);
+}
+.pk-pale .og-eyebrow,
+.pk-pale .og-link {
+  color: var(--pk-on-pale);
+}
+.pk-white {
+  background: var(--og-plate);
+}
+.pk-paper {
+  background: rgb(var(--color-dark-950));
+}
+.pk-valley-l {
+  border-left: 1.5px dashed var(--og-crease);
+}
+.pk-valley-t {
+  border-top: 1.5px dashed var(--og-crease);
+}
+
+/* числа */
+.pk-big {
+  font: 900 76px / 0.85 var(--og-display);
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.pk-big small {
+  font: 700 24px var(--og-display);
+  margin-left: 6px;
+}
+.pk-val {
+  font: 900 48px / 0.9 var(--og-display);
+  margin-top: 8px;
+}
+.pk-val small {
+  font: 700 20px var(--og-display);
+  margin-left: 6px;
+  color: var(--og-muted);
+}
+.pk-inkpl .pk-val small {
+  color: inherit;
+}
+.pk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* лента полосы трафика */
+.pk-ribbon {
+  height: 14px;
+  border-radius: 6px;
+  background: rgba(242, 242, 239, 0.16);
+  overflow: hidden;
+  margin-top: 14px;
+}
+html.light .pk-ribbon {
+  background: rgba(242, 242, 239, 0.16);
+}
+html.dark .pk-ribbon {
+  background: rgba(22, 32, 60, 0.14);
+}
+.pk-ribbon > i {
+  display: block;
+  height: 100%;
+  background: var(--pk-pers);
+}
+
+/* подарок */
+.pk-gift {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.pk-gift h2 {
+  font: 900 52px / 1.02 var(--og-display);
+  letter-spacing: 0.01em;
+  max-width: 11ch;
+  margin-top: 4px;
+}
+.pk-gift h2 em {
+  font-style: normal;
+  color: #fff;
+}
+.pk-gift .pk-lead {
+  max-width: 34ch;
+  margin-top: 10px;
+}
+.pk-acts {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 22px;
+  max-width: calc(var(--cx, 72%) - 40px);
+  position: relative;
+  z-index: 1;
+}
+.pk-cord-v,
+.pk-cord-h {
+  position: absolute;
+  pointer-events: none;
+}
+.pk-cord-v {
+  top: 0;
+  bottom: 0;
+  left: var(--cx, 72%);
+  width: 9px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    #fff 0 2px,
+    transparent 2px 3.5px,
+    #16203c 3.5px 5.5px,
+    transparent 5.5px 7px,
+    #fff 7px 9px
+  );
+}
+.pk-cord-h {
+  left: 0;
+  right: 0;
+  top: var(--cy, 64%);
+  height: 9px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    180deg,
+    #fff 0 2px,
+    transparent 2px 3.5px,
+    #16203c 3.5px 5.5px,
+    transparent 5.5px 7px,
+    #fff 7px 9px
+  );
+}
+.pk-knot {
+  position: absolute;
+  left: var(--cx, 72%);
+  top: var(--cy, 64%);
+  width: 74px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.pk-tag {
+  position: absolute;
+  left: calc(var(--cx, 72%) + 10px);
+  top: calc(var(--cy, 64%) - 168px);
+  width: 178px;
+  padding: 14px 16px 16px;
+  background: var(--pk-paper-tag);
+  color: var(--pk-ink);
+  border-radius: 4px 4px 10px 10px;
+  transform: rotate(-4deg);
+  transform-origin: 0 100%;
+  box-shadow: 3px 3px 0 rgba(22, 32, 60, 0.9);
+}
+.pk-tag::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid #16203c;
+}
+.pk-tag-eb {
+  font: 500 11px / 1.3 var(--og-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b5501a;
+}
+.pk-tag-num {
+  font: 900 64px / 0.85 var(--og-display);
+  margin-top: 6px;
+}
+.pk-tag-num small {
+  font: 700 22px var(--og-display);
+  margin-left: 4px;
+}
+.pk-tag p {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.pk-hanko {
+  position: absolute;
+  right: -10px;
+  bottom: -24px;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 2px solid #be3a22;
+  color: #be3a22;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  font: 600 9px / 1.1 var(--og-mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  transform: rotate(12deg);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* развёрнутый лист: схема сгибов, текст на подложке листа */
+.pk-gift.pk-open {
+  color: var(--og-text);
+  background: var(--og-plate) var(--pk-crease-map) center / 100% 100% no-repeat;
+}
+.pk {
+  --pk-crease-map: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%234A5379' stroke-width='1.2'%3E%3Cpath d='M0 0L100 100M100 0L0 100' stroke-dasharray='6 4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M50 0V100M0 50H100' stroke-dasharray='8 3 2 3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M25 0V100M75 0V100M0 25H100M0 75H100' stroke-dasharray='2 5' vector-effect='non-scaling-stroke' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+}
+html.light .pk {
+  --pk-crease-map: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23A9ABB3' stroke-width='1.2'%3E%3Cpath d='M0 0L100 100M100 0L0 100' stroke-dasharray='6 4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M50 0V100M0 50H100' stroke-dasharray='8 3 2 3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M25 0V100M75 0V100M0 25H100M0 75H100' stroke-dasharray='2 5' vector-effect='non-scaling-stroke' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+}
+.pk-open .og-eyebrow,
+.pk-open h2 em {
+  color: var(--og-accent-text);
+}
+.pk-open .og-eyebrow,
+.pk-open h2,
+.pk-open .pk-lead {
+  position: relative;
+  width: fit-content;
+  background: var(--og-plate);
+  box-shadow: 0 0 0 4px var(--og-plate);
+}
+.pk-open .og-eyebrow {
+  margin-bottom: 8px;
+}
+.pk-open .pk-acts {
+  max-width: none;
+}
+
+/* кнопки: тушью на странице, контурная на хурме */
+.pk .pk-btn-ink,
+.pk .pk-btn-ink:hover {
+  background: #16203c;
+  color: #f2f2ef;
+  border-color: #16203c;
+  box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.55);
+}
+.pk .pk-btn-onp,
+.pk .pk-btn-onp:hover {
+  background: transparent;
+  color: #16203c;
+  border-color: #16203c;
+  box-shadow: none;
+}
+.pk-pers .og-link {
+  color: #16203c;
+}
+
+/* страница подписки */
+.og-sub .pk-board { margin-top: 0; }
+.pk-sub-days { font-size: 120px; }
+.pk-sub-days small { font-size: 34px; }
+.pk-tag2 { left: 24px; top: calc(var(--cy, 64%) + 18px); width: 290px; transform: rotate(-2deg); transform-origin: 0 0; }
+.pk-sub-gift { min-height: 430px; }
+.pk-tag-word .pk-tag-num { font-size: 38px; line-height: 1; }
+/* в шапке страницы главная кнопка тушью: хурма уже у подарка (один акцент на экран) */
+.pk.pk-page > div > a[class~="bg-accent-500"] { background: #16203c !important; color: #f2f2ef !important; border: 1.5px solid #16203c !important; box-shadow: 3px 3px 0 #e0702b !important; }
+html.dark .pk.pk-page > div > a[class~="bg-accent-500"] { background: #f2f2ef !important; color: #16203c !important; border-color: #f2f2ef !important; }
+.pk-tag2 .og-ticket-autopay > div { padding: 0; gap: 12px; }
+.pk-tag2 .og-ticket-autopay .text-sm { font-size: 15px; }
+.pk-tag2 .og-ticket-autopay .text-dark-50, .pk-tag2 .og-ticket-autopay .text-sm { color: #16203c !important; }
+.pk-tag2 .og-ticket-autopay .text-dark-400, .pk-tag2 .og-ticket-autopay [class*="text-[11px]"] { color: #5b6078 !important; }
+.pk-hot { background: #be3a22 !important; color: #fff !important; }
+.pk-hot .og-eyebrow, .pk-hot .og-sm { color: #fff !important; }
+.pk-hot .pk-ribbon > i { background: #fff; }
+.pk-ribbon-free { background: repeating-linear-gradient(-45deg, rgba(224, 112, 43, 0.6) 0 2px, transparent 2px 9px); }
+.pk-inkpl .pk-refresh { color: inherit; border-color: currentColor; }
+.pk .og-sub-link code { background: var(--og-plate); }
+
+@media (max-width: 1023px) {
+  .pk-sub-gift { min-height: 0; }
+  .pk-sub-days { font-size: 92px; }
+  .pk-tag2 { position: relative; left: auto; top: auto; width: calc(90% - 30px); align-self: flex-start; margin: 0 0 8px; transform: rotate(-1.5deg); }
+  .pk-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    box-shadow: 4px 4px 0 var(--pk-shadow);
+  }
+  .pk-c12,
+  .pk-c9,
+  .pk-c8,
+  .pk-c7,
+  .pk-c6,
+  .pk-c5,
+  .pk-c4 {
+    grid-column: span 2;
+  }
+  .pk-c3 {
+    grid-column: span 1;
+  }
+  .pk-pl {
+    padding: 18px 16px;
+  }
+  .pk-gift {
+    min-height: 0;
+    --cx: 90% !important;
+  }
+  .pk-gift h2 {
+    font-size: 40px;
+  }
+  .pk-gift .pk-lead,
+  .pk-acts {
+    max-width: calc(90% - 24px);
+  }
+  .pk-acts {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pk-gift .pk-cord-h,
+  .pk-gift .pk-knot {
+    display: none;
+  }
+  .pk-tag {
+    position: relative;
+    left: auto;
+    top: auto;
+    align-self: flex-end;
+    margin: 22px 14px 22px 0;
+    width: 176px;
+    transform: rotate(3deg);
+    transform-origin: 100% 0;
+  }
+  .pk-tag-num {
+    font-size: 52px;
+  }
+  .pk-hanko {
+    width: 46px;
+    height: 46px;
+    font-size: 8px;
+    right: -14px;
+    top: -18px;
+    bottom: auto;
+  }
+  .pk-open .pk-acts {
+    max-width: none;
+  }
+  .pk-big,
+  .pk-val {
+    font-size: 42px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk * {
+    transition: none !important;
+  }
+}

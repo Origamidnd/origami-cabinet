@@ -79,7 +79,6 @@ describe('обзор: активная подписка с устройства�
     for (const id of [
       'widget-subscription',
       'widget-traffic',
-      'widget-devices',
       'widget-balance',
       'widget-my-devices',
       'widget-friends',
@@ -87,7 +86,11 @@ describe('обзор: активная подписка с устройства�
       expect(screen.getByTestId(id)).toBeTruthy();
     }
     expect(screen.queryByTestId('connect-banner')).toBeNull();
-    expect(screen.getByTestId('widget-devices').className).not.toContain('og-w-hot');
+    // подарок обвязан: хурма, шнур и ярлык срока с печатью
+    const gift = screen.getByTestId('widget-subscription');
+    expect(gift.className).toContain('pk-pers');
+    expect(gift.querySelector('.pk-cord-v')).not.toBeNull();
+    expect(gift.querySelector('.pk-hanko')?.textContent).toBe('origami.podarok.stampActive');
   });
 
   it('виджета серверов нет', () => {
@@ -95,33 +98,42 @@ describe('обзор: активная подписка с устройства�
     expect(document.querySelector('[data-testid="widget-servers"]')).toBeNull();
   });
 
-  it('подписка: дни, тариф и кнопка продления ведут на продление этой подписки', () => {
-    view();
+  it('подписка: дни на ярлыке, тариф в надзаголовке, «Продлить» ведёт на продление этой подписки', () => {
+    const props = view();
     const widget = screen.getByTestId('widget-subscription');
-    expect(widget.textContent).toContain('40');
-    expect(widget.textContent).toContain('Стандарт');
+    expect(widget.querySelector('.pk-tag-num')?.textContent).toContain('40');
+    expect(widget.textContent).toContain('origami.podarok.eyebrow');
+    expect(widget.querySelector('h2')?.getAttribute('data-kind')).toBe('active');
     expect(widget.querySelector('a')?.getAttribute('href')).toBe('/subscriptions/7/renew');
+    fireEvent.click(screen.getByText('origami.overview.connect.button'));
+    expect(props.onConnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('три дня и меньше - «скоро», печать меняется', () => {
+    view({ subscription: sub({ days_left: 2 }) });
+    const widget = screen.getByTestId('widget-subscription');
+    expect(widget.querySelector('h2')?.getAttribute('data-kind')).toBe('urgent');
+    expect(widget.querySelector('.pk-hanko')?.textContent).toBe('origami.podarok.stampSoon');
   });
 
   it('трафик: использовано и лимит, полоса по проценту', () => {
     view();
     const widget = screen.getByTestId('widget-traffic');
     expect(widget.textContent).toContain('187,4');
-    expect(widget.textContent).toContain('500');
-    expect((widget.querySelector('.og-meter > i') as HTMLElement).style.width).toBe('37%');
+    expect(widget.textContent).toContain('origami.overview.of');
+    expect((widget.querySelector('.pk-ribbon > i') as HTMLElement).style.width).toBe('37%');
   });
 
   it('без лимита трафика полосы нет', () => {
     view({ subscription: sub({ traffic_limit_gb: 0 }) });
-    expect(screen.getByTestId('widget-traffic').querySelector('.og-meter')).toBeNull();
+    expect(screen.getByTestId('widget-traffic').querySelector('.pk-ribbon')).toBeNull();
   });
 
-  it('устройства: число и кнопка «Подключить» открывает подключение', () => {
-    const props = view();
-    const widget = screen.getByTestId('widget-devices');
-    expect(widget.textContent).toContain('2');
-    fireEvent.click(widget.querySelector('button') as HTMLElement);
-    expect(props.onConnect).toHaveBeenCalledTimes(1);
+  it('устройства: в заголовке пластины «из лимита»', () => {
+    view();
+    expect(screen.getByTestId('widget-my-devices').textContent).toContain(
+      'origami.podarok.devicesHead',
+    );
   });
 
   it('баланс: сумма и «Пополнить» ведёт на пополнение', () => {
@@ -147,16 +159,20 @@ describe('обзор: активная подписка с устройства�
 });
 
 describe('обзор: нет устройств и трафика (автоопределение)', () => {
-  it('над виджетами блок «Давайте подключим VPN», виджет устройств подсвечен', () => {
+  it('подарок «Осталось подключить» с одной главной кнопкой подключения', () => {
     const props = view({
       state: 'wizard',
       devices: { devices: [], total: 0, device_limit: 5 },
       subscription: sub({ traffic_used_gb: 0, traffic_used_percent: 0 }),
     });
-    expect(screen.getByTestId('connect-banner')).toBeTruthy();
-    expect(screen.getByTestId('widget-devices').className).toContain('og-w-hot');
+    const gift = screen.getByTestId('widget-subscription');
+    expect(gift.querySelector('h2')?.getAttribute('data-kind')).toBe('new');
+    expect(gift.querySelectorAll('a')).toHaveLength(0);
     fireEvent.click(screen.getByText('origami.overview.connect.button'));
     expect(props.onConnect).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('widget-traffic').textContent).toContain(
+      'origami.podarok.trafficZero',
+    );
   });
 
   it('«Я уже всё настроил(а)» зовёт отказ', () => {
@@ -173,8 +189,12 @@ describe('обзор: подписка закончилась', () => {
       subscription: sub({ is_expired: true, is_active: false, days_left: 0 }),
     });
     const widget = screen.getByTestId('widget-subscription');
-    expect(widget.textContent).toContain('origami.overview.expiredTitle');
-    expect(widget.querySelector('.og-tag-warn')).not.toBeNull();
+    // подарок развёрнут: лист со схемой сгибов, без шнура и ярлыка
+    expect(widget.className).toContain('pk-open');
+    expect(widget.querySelector('.pk-cord-v')).toBeNull();
+    expect(widget.querySelector('.pk-tag')).toBeNull();
+    expect(widget.querySelector('h2')?.getAttribute('data-kind')).toBe('expired');
+    expect(screen.getByTestId('widget-traffic').textContent).toContain('—');
     const hrefs = [...widget.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual(['/subscriptions/7/renew', '/subscription/purchase']);
     expect(screen.queryByTestId('connect-banner')).toBeNull();
@@ -207,7 +227,7 @@ describe('обзор: серверы и график трафика со стр�
       '🇩🇪 Германияorigami.overview.pingMs',
       '🇸🇪 Швецияorigami.overview.serverOff',
     ]);
-    expect(widget.parentElement?.className).toBe('og-grid3');
+    expect(widget.className).toContain('pk-c12');
   });
 
   it('серверов больше шести - видно шесть и кнопка «Показать все», по ней все и «Свернуть»', () => {
@@ -238,9 +258,9 @@ describe('обзор: серверы и график трафика со стр�
     ).toBeTruthy();
   });
 
-  it('без друзей - ряд из двух; пустые данные - ни виджета, ни графика', () => {
+  it('без друзей «Мои устройства» шире; пустые данные - ни виджета, ни графика', () => {
     view({ extras, referral: null });
-    expect(screen.getByTestId('widget-servers').parentElement?.className.trim()).toBe('og-grid2');
+    expect(screen.getByTestId('widget-my-devices').className).toContain('pk-c9');
     cleanup();
     view({ extras: { servers: [], traffic: [0, 0] } });
     expect(document.querySelector('[data-testid="widget-servers"]')).toBeNull();

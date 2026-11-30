@@ -450,7 +450,7 @@ export default function Subscription() {
   const isPanel = ORIGAMI_SHELL === 'panel';
 
   return (
-    <div className={isPanel ? 'og og-wide space-y-5' : 'space-y-6'}>
+    <div className={isPanel ? 'og og-wide space-y-5 pk pk-page' : 'space-y-6'}>
       {/* Page title */}
       {isPanel ? (
         <div className="og-page-head">

@@ -9,6 +9,7 @@ import Twemoji from '@/lib/twemoji';
 import { longDate } from '../home/format';
 import { registerOrigamiLocales } from '../i18n';
 import { ticketState } from './ticketState';
+import Gift from '../podarok/Gift';
 
 registerOrigamiLocales();
 
@@ -58,58 +59,70 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
     gb.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   return (
-    <div className="og-sub" data-testid="subscription-ticket">
-      <section
-        className={`og-ticket${p.showRenewal ? '' : ' og-ticket-solo'}${st.urgent || st.expired ? ' og-ticket-hot' : ''}`}
-      >
-        <div className="og-ticket-main">
-          <div className="og-w-head">
-            <span className="og-eyebrow">{t('origami.subscriptionPage.left')}</span>
-            <span className={`og-tag ${st.tone === 'ok' ? 'og-tag-ok' : 'og-tag-warn'}`}>
-              {t(st.tagKey)}
-            </span>
-          </div>
+    <div className="og-sub pk" data-testid="subscription-ticket">
+      <div className="pk-board pk-board-first">
+        <Gift
+          open={st.expired}
+          cx={60}
+          cy={60}
+          className="pk-c12 pk-sub-gift"
+          label={t('origami.subscriptionPage.left')}
+          testId="sub-gift"
+          tag={
+            sub.tariff_name
+              ? { label: t('origami.podarok.tariff'), value: sub.tariff_name, stamp: t(st.tagKey) }
+              : null
+          }
+          extra={
+            !st.expired && p.showRenewal ? (
+              <div className="pk-tag pk-tag2" data-testid="sub-renewal">
+                <div className="pk-tag-eb">{t('origami.subscriptionPage.renewal')}</div>
+                <div className="og-ticket-autopay">{p.autopay}</div>
+                <p>{t('origami.subscriptionPage.renewalNote')}</p>
+              </div>
+            ) : null
+          }
+        >
           {st.expired ? (
-            <div className="og-ticket-val og-ticket-val-word">
-              {t('origami.subscriptionPage.expiredTitle')}
-            </div>
+            <>
+              <div className="og-eyebrow">{t('origami.subscriptionPage.left')}</div>
+              <h2>
+                {t('origami.subscriptionPage.expiredTitle')} {until && <em>{until}</em>}
+              </h2>
+              <p className="pk-lead">{t('origami.podarok.expired.leadNoDate')}</p>
+            </>
           ) : (
-            <div className="og-ticket-val" data-testid="ticket-days">
-              {st.amount}
-              <small>
-                {t(
-                  st.unit === 'h'
-                    ? 'origami.subscriptionPage.hoursUnit'
-                    : 'origami.subscriptionPage.daysUnit',
-                )}
-              </small>
-            </div>
+            <>
+              <div className="og-eyebrow">{t('origami.subscriptionPage.left')}</div>
+              <div className="pk-big pk-sub-days" data-testid="ticket-days">
+                {st.amount}
+                <small>
+                  {t(
+                    st.unit === 'h'
+                      ? 'origami.subscriptionPage.hoursUnit'
+                      : 'origami.subscriptionPage.daysUnit',
+                  )}
+                </small>
+              </div>
+              {until && (
+                <p className="pk-lead">{t('origami.subscriptionPage.until', { date: until })}</p>
+              )}
+            </>
           )}
-          {until && (
-            <div className="og-sm">
-              {st.expired
-                ? t('origami.subscriptionPage.expiredOn', { date: until })
-                : t('origami.subscriptionPage.until', { date: until })}
-            </div>
-          )}
-        </div>
-        {p.showRenewal && (
-          <div className="og-ticket-stub">
-            <span className="og-eyebrow">{t('origami.subscriptionPage.renewal')}</span>
-            <div className="og-ticket-autopay">{p.autopay}</div>
-            <p className="og-ticket-note">{t('origami.subscriptionPage.renewalNote')}</p>
-          </div>
-        )}
-      </section>
+        </Gift>
+      </div>
       {p.autopayMethods}
 
-      <div className="og-grid2">
-        <section className={`og-w${sub.is_limited ? ' og-w-hot' : ''}`} data-testid="sub-traffic">
-          <div className="og-w-head">
+      <div className="pk-board">
+        <section
+          className={`pk-pl pk-inkpl pk-c6${sub.is_limited ? ' pk-hot' : ''}`}
+          data-testid="sub-traffic"
+        >
+          <div className="pk-row">
             <span className="og-eyebrow">{t('origami.subscriptionPage.traffic')}</span>
             <button
               type="button"
-              className="og-sub-refresh"
+              className="og-sub-refresh pk-refresh"
               onClick={p.onRefreshTraffic}
               disabled={p.refreshing || p.refreshCooldown > 0}
             >
@@ -119,7 +132,7 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
                 : t('origami.subscriptionPage.refresh')}
             </button>
           </div>
-          <div className="og-w-val">
+          <div className="pk-big">
             {p.unknownTraffic ? '—' : fmt(p.usedGb)}
             {!p.unknownTraffic && (
               <small>
@@ -128,15 +141,15 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
             )}
           </div>
           {p.isUnlimited ? (
-            <div className="og-meter og-meter-free" role="presentation" />
+            <div className="pk-ribbon pk-ribbon-free" role="presentation" />
           ) : (
             !p.unknownTraffic && (
-              <div className="og-meter" role="presentation">
+              <div className="pk-ribbon" role="presentation">
                 <i style={{ width: `${Math.min(100, Math.max(0, p.usedPercent))}%` }} />
               </div>
             )
           )}
-          <div className="og-sm">
+          <p className="og-sm" style={{ marginTop: 12 }}>
             {[
               p.isUnlimited
                 ? t('origami.subscriptionPage.unlimited')
@@ -149,18 +162,18 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
             ]
               .filter(Boolean)
               .join(', ')}
-          </div>
+          </p>
           {p.trafficSummary}
         </section>
 
-        <section className="og-w" data-testid="sub-devices">
-          <div className="og-w-head">
+        <section className="pk-pl pk-white pk-c6" data-testid="sub-devices">
+          <div className="pk-row">
             <span className="og-eyebrow">{t('origami.subscriptionPage.devices')}</span>
             <Link to="/devices" className="og-link og-w-all">
               {t('origami.subscriptionPage.allDevices')}
             </Link>
           </div>
-          <div className="og-w-val">
+          <div className="pk-val">
             {p.connectedDevices}
             <small>
               {limit > 0
@@ -168,22 +181,18 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
                 : t('origami.subscriptionPage.unlimited')}
             </small>
           </div>
-          {limit > 0 && (
-            <div className="og-meter" role="presentation">
-              <i style={{ width: `${Math.min(100, (p.connectedDevices / limit) * 100)}%` }} />
-            </div>
-          )}
           {free !== null && (
-            <div className="og-sm">
+            <p className="og-sm" style={{ marginTop: 6 }}>
               {free > 0
                 ? t('origami.subscriptionPage.free', { count: free })
                 : t('origami.subscriptionPage.noFree')}
-            </div>
+            </p>
           )}
           {sub.subscription_url && (
             <button
               type="button"
-              className="og-btn og-btn-sm og-btn-block og-btn-ghost og-w-btn"
+              className="og-btn og-btn-sm pk-btn-ink"
+              style={{ marginTop: 14 }}
               onClick={p.onConnect}
               disabled={free === 0}
             >
@@ -192,83 +201,81 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
             </button>
           )}
         </section>
-      </div>
 
-      {(p.connectionUrl || servers.length > 0) && (
-        <div className={`og-grid2${p.connectionUrl && servers.length > 0 ? '' : ' og-grid2-one'}`}>
-          {p.connectionUrl && (
-            <section className="og-w" data-testid="sub-link">
-              <div className="og-w-head">
-                <span className="og-eyebrow">{t('origami.subscriptionPage.link')}</span>
-              </div>
-              <div className="og-sub-link">
-                <code title={p.connectionUrl}>{p.connectionUrl}</code>
-                <button
-                  type="button"
-                  className="og-btn og-btn-sm og-btn-ghost"
-                  onClick={p.onCopy}
-                  aria-live="polite"
-                >
-                  {p.copied ? <CheckIcon /> : <CopyIcon />}
-                  {p.copied
-                    ? t('origami.subscriptionPage.copied')
-                    : t('origami.subscriptionPage.copy')}
-                </button>
-              </div>
-              <div className="og-sm">{t('origami.subscriptionPage.linkHint')}</div>
-            </section>
-          )}
-          {servers.length > 0 && (
-            <section className="og-w" data-testid="sub-locations">
-              <div className="og-w-head">
-                <span className="og-eyebrow">{t('origami.subscriptionPage.locations')}</span>
-                <span className="og-sm">{servers.length}</span>
-              </div>
-              <ul className="og-sub-places">
-                {servers.map((s) => (
-                  <li key={s.uuid}>
-                    {s.country_code && <span>{getFlagEmoji(s.country_code)}</span>}
-                    <Twemoji
-                      tag="span"
-                      options={{ className: 'twemoji', folder: 'svg', ext: '.svg' }}
-                    >
-                      {s.name}
-                    </Twemoji>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-      )}
-
-      {packages.length > 0 && (
-        <section className="og-w og-sub-block" data-testid="sub-packages">
-          <div className="og-w-head">
-            <span className="og-eyebrow">{t('origami.subscriptionPage.packages')}</span>
-          </div>
-          {packages.map((pk) => (
-            <div key={pk.id} className="og-sub-pack">
-              <div className="og-row">
-                <strong>
-                  {pk.traffic_gb} {t('common.units.gb')}
-                </strong>
-                <span className="og-sm">
-                  {pk.days_remaining === 0
-                    ? t('origami.subscriptionPage.packageExpired')
-                    : t('origami.subscriptionPage.packageLeft', {
-                        count: pk.days_remaining,
-                        date: longDate(pk.expires_at, lang),
-                      })}
-                </span>
-              </div>
-              <div className="og-meter" role="presentation">
-                <i style={{ width: `${Math.min(100, Math.max(0, pk.progress_percent))}%` }} />
-              </div>
+        {p.connectionUrl && (
+          <section
+            className={`pk-pl pk-pale ${servers.length > 0 ? 'pk-c7' : 'pk-c12'}`}
+            data-testid="sub-link"
+          >
+            <span className="og-eyebrow">{t('origami.subscriptionPage.link')}</span>
+            <div className="og-sub-link">
+              <code title={p.connectionUrl}>{p.connectionUrl}</code>
+              <button
+                type="button"
+                className="og-btn og-btn-sm og-btn-ghost"
+                onClick={p.onCopy}
+                aria-live="polite"
+              >
+                {p.copied ? <CheckIcon /> : <CopyIcon />}
+                {p.copied
+                  ? t('origami.subscriptionPage.copied')
+                  : t('origami.subscriptionPage.copy')}
+              </button>
             </div>
-          ))}
-        </section>
-      )}
+            <div className="og-sm">{t('origami.subscriptionPage.linkHint')}</div>
+          </section>
+        )}
+        {servers.length > 0 && (
+          <section
+            className={`pk-pl pk-white pk-valley-l ${p.connectionUrl ? 'pk-c5' : 'pk-c12'}`}
+            data-testid="sub-locations"
+          >
+            <div className="pk-row">
+              <span className="og-eyebrow">{t('origami.subscriptionPage.locations')}</span>
+              <span className="og-sm">{servers.length}</span>
+            </div>
+            <ul className="og-sub-places">
+              {servers.map((s) => (
+                <li key={s.uuid}>
+                  {s.country_code && <span>{getFlagEmoji(s.country_code)}</span>}
+                  <Twemoji
+                    tag="span"
+                    options={{ className: 'twemoji', folder: 'svg', ext: '.svg' }}
+                  >
+                    {s.name}
+                  </Twemoji>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {packages.length > 0 && (
+          <section className="pk-pl pk-paper pk-c12 pk-valley-t" data-testid="sub-packages">
+            <span className="og-eyebrow">{t('origami.subscriptionPage.packages')}</span>
+            {packages.map((pk) => (
+              <div key={pk.id} className="og-sub-pack">
+                <div className="og-row">
+                  <strong>
+                    {pk.traffic_gb} {t('common.units.gb')}
+                  </strong>
+                  <span className="og-sm">
+                    {pk.days_remaining === 0
+                      ? t('origami.subscriptionPage.packageExpired')
+                      : t('origami.subscriptionPage.packageLeft', {
+                          count: pk.days_remaining,
+                          date: longDate(pk.expires_at, lang),
+                        })}
+                  </span>
+                </div>
+                <div className="og-meter" role="presentation">
+                  <i style={{ width: `${Math.min(100, Math.max(0, pk.progress_percent))}%` }} />
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
+      </div>
     </div>
   );
 }

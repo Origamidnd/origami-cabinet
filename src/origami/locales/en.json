@@ -294,6 +294,43 @@
       "packages": "Extra traffic",
       "packageLeft": "{{count}} more days, until {{date}}",
       "packageExpired": "expired"
+    },
+    "podarok": {
+      "eyebrow": "Subscription «{{name}}»",
+      "eyebrowNoTariff": "Subscription",
+      "tagLeft": "Left",
+      "tagUntil": "until {{date}}",
+      "stampActive": "active",
+      "stampTrial": "trial",
+      "stampSoon": "soon",
+      "active": {
+        "title": "All good",
+        "accent": "and paid",
+        "lead": "Nothing to do until {{date}}. A new device connects in a minute."
+      },
+      "urgent": {
+        "title": "Subscription",
+        "accent": "is ending",
+        "leadAuto": "It will renew itself from your balance. Make sure the balance is enough.",
+        "leadManual": "Auto-renewal is off: renew so the VPN keeps working after {{date}}."
+      },
+      "new": {
+        "title": "Now",
+        "accent": "connect",
+        "lead": "The subscription is paid. We will pick an app for your phone or computer and add the subscription: a couple of minutes."
+      },
+      "expired": {
+        "title": "Subscription",
+        "accent": "has ended",
+        "lead": "{{when}}. Your devices and settings are kept: after renewal everything works again.",
+        "leadNoDate": "Your devices and settings are kept: after renewal everything works again."
+      },
+      "devicesHead": "Devices · {{used}} of {{limit}}",
+      "devicesHeadUnlimited": "Devices · {{used}}",
+      "trafficZero": "No traffic yet: it appears once you connect a device.",
+      "trafficReset": "{{pct}}% used. Resets on {{date}}.",
+      "trafficOff": "Traffic comes back after renewal.",
+      "tariff": "Plan"
     }
   }
 }
