@@ -16,7 +16,8 @@ export interface GiftTag {
 export interface GiftProps {
   /** Развёрнутый лист (подписка закончилась или её нет): без шнура, со схемой сгибов. */
   open?: boolean;
-  /** Положение шнура в процентах ширины и высоты пластины. */
+  /** Вертикальный шнур: процент ширины пластины. `cy` оставлен для совместимости и не используется: горизонтальный
+   *  шнур идёт полосой между текстом и кнопками. */
   cx?: number;
   cy?: number;
   tag?: GiftTag | null;
@@ -82,15 +83,17 @@ export default function Gift({
       aria-label={label}
       data-testid={testId}
     >
+      {!open && <div className="pk-cord-v" aria-hidden="true" />}
+      <div className="pk-gift-body">{children}</div>
       {!open && (
-        <>
-          <div className="pk-cord-v" aria-hidden="true" />
+        // Горизонтальный шнур - полоса в потоке между текстом и кнопками: на любой ширине и при любой длине
+        // текста он не ложится на текст. Ярлык висит над полосой справа от вертикального шнура.
+        <div className="pk-cord-row">
           <div className="pk-cord-h" aria-hidden="true" />
           <Knot />
-        </>
+          {tag && <GiftTagView tag={tag} />}
+        </div>
       )}
-      <div className="pk-gift-body">{children}</div>
-      {!open && tag && <GiftTagView tag={tag} />}
       {extra}
       {actions && <div className="pk-acts">{actions}</div>}
     </section>

@@ -661,3 +661,85 @@ html.dark .og-cn.pk .og-btn:not(.og-btn-ghost) {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 40'%3E%3Cpath d='M37 20c-10-14-30-16-32-6s20 10 32 6c10 6 32 8 32-4s-22-10-32 4z' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Cpath d='M37 20c-10-14-30-16-32-6s20 10 32 6c10 6 32 8 32-4s-22-10-32 4z' fill='none' stroke='%2316203C' stroke-width='1.4'/%3E%3Ccircle cx='37' cy='20' r='5' fill='%2316203C'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
+
+/* шнур полосой в потоке (заменяет позицию по --cy): текст выше полосы, кнопки ниже, ярлык висит над полосой */
+.pk-gift:not(.pk-open) .pk-gift-body {
+  max-width: calc(var(--cx, 72%) - 40px);
+}
+.pk-gift .pk-cord-row {
+  position: relative;
+  flex: none;
+  height: 9px;
+  margin: 26px -24px 0;
+}
+.pk-gift .pk-cord-row .pk-cord-h {
+  top: 0;
+  transform: none;
+}
+.pk-gift .pk-cord-row .pk-knot {
+  top: 50%;
+}
+.pk-gift .pk-cord-row .pk-tag {
+  top: auto;
+  bottom: 22px;
+  left: calc(var(--cx, 72%) + 10px);
+}
+.pk-gift .pk-cord-row + .pk-acts,
+.pk-gift .pk-cord-row + .pk-tag2 {
+  margin-top: 22px;
+}
+.pk-gift .pk-tag2 {
+  position: relative;
+  left: auto;
+  top: auto;
+  align-self: flex-start;
+  margin: 22px 0 4px;
+}
+.pk-gift .pk-acts {
+  max-width: calc(var(--cx, 72%) - 40px);
+}
+.pk-gift.pk-open .pk-acts {
+  max-width: none;
+}
+/* ярлык висит над полосой: тексту оставляем высоту не меньше ярлыка */
+.pk-gift:has(.pk-cord-row .pk-tag) .pk-gift-body {
+  min-height: 150px;
+}
+.pk-page-gift {
+  min-height: 0;
+}
+@media (max-width: 1023px) {
+  .pk-gift .pk-cord-row {
+    height: auto;
+    margin: 18px 0 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .pk-gift .pk-cord-row .pk-cord-h,
+  .pk-gift .pk-cord-row .pk-knot {
+    display: none;
+  }
+  .pk-gift .pk-cord-row .pk-tag {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    align-self: flex-end;
+    margin: 4px 14px 4px 0;
+  }
+  .pk-gift:has(.pk-cord-row .pk-tag) .pk-gift-body {
+    min-height: 0;
+  }
+  .pk-gift:not(.pk-open) .pk-gift-body {
+    max-width: calc(90% - 24px);
+  }
+}
+.pk-gift .pk-cord-row .pk-tag {
+  left: auto;
+  right: 22px;
+  transform-origin: 100% 100%;
+}
+@media (max-width: 1023px) {
+  .pk-gift .pk-cord-row .pk-tag {
+    right: auto;
+  }
+}

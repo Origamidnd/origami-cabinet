@@ -677,6 +677,7 @@ export default function Referral() {
           total={info?.total_referrals || 0}
           active={info?.active_referrals || 0}
           earned={formatPositive(info?.total_earnings_rubles || 0)}
+          earnedZero={!info?.total_earnings_rubles}
           percent={info?.commission_percent || 0}
         />
       ) : (

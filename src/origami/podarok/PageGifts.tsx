@@ -12,7 +12,8 @@ export function BalanceGift({ amount, currency }: { amount: string; currency: st
       <div className="pk-board" style={{ marginTop: 0 }}>
         <Gift
           className="pk-c12 pk-page-gift"
-          cx={86} cy={88}
+          cx={86}
+          cy={88}
           label={t('origami.podarok.balanceEb')}
           testId="balance-gift"
         >
@@ -33,11 +34,14 @@ export function FriendsGift({
   total,
   active,
   earned,
+  earnedZero,
   percent,
 }: {
   total: number;
   active: number;
   earned: string;
+  /** Ещё ничего не заработано: на ярлыке процент, а не «+0». */
+  earnedZero: boolean;
   percent: number;
 }) {
   const { t } = useTranslation();
@@ -50,11 +54,19 @@ export function FriendsGift({
           cy={62}
           label={t('origami.podarok.friendsEb')}
           testId="friends-gift"
-          tag={{
-            label: t('origami.podarok.friendsTag'),
-            value: earned,
-            note: t('origami.podarok.friendsTagNote'),
-          }}
+          tag={
+            earnedZero
+              ? {
+                  label: t('origami.podarok.friendsTagZero'),
+                  value: `${percent}%`,
+                  note: t('origami.podarok.friendsTagZeroNote'),
+                }
+              : {
+                  label: t('origami.podarok.friendsTag'),
+                  value: earned,
+                  note: t('origami.podarok.friendsTagNote'),
+                }
+          }
         >
           <div className="og-eyebrow">{t('origami.podarok.friendsEb')}</div>
           <h2>
@@ -66,7 +78,11 @@ export function FriendsGift({
           <div className="og-eyebrow">{t('origami.podarok.friendsCountEb')}</div>
           <div className="pk-big">
             {total}
-            <small>{t('origami.podarok.friendsActive', { count: active })}</small>
+            <small>
+              {total === 0
+                ? t('origami.podarok.friendsNone')
+                : t('origami.podarok.friendsActive', { count: active })}
+            </small>
           </div>
           <p className="og-sm" style={{ marginTop: 12 }}>
             {t('origami.podarok.friendsCountNote', { percent })}

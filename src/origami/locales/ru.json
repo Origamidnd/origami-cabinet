@@ -348,7 +348,10 @@
       "friendsTagNote": "за всё время",
       "friendsCountEb": "Друзья",
       "friendsActive": "активных {{count}}",
-      "friendsCountNote": "{{percent}}% приходит с платежей активных друзей."
+      "friendsCountNote": "{{percent}}% приходит с платежей активных друзей.",
+      "friendsTagZero": "Вам с платежа",
+      "friendsTagZeroNote": "каждого друга",
+      "friendsNone": "пока никого"
     }
   }
 }
