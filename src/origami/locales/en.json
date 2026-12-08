@@ -287,7 +287,7 @@
       "connect": "Connect",
       "allDevices": "All devices",
       "link": "Subscription link",
-      "linkHint": "Needed if the app did not add the subscription itself: paste it into the app manually.",
+      "linkHint": "If the app did not add the subscription itself, paste this link into it manually.",
       "copy": "Copy",
       "copied": "Copied",
       "locations": "Locations",
@@ -296,7 +296,7 @@
       "packageExpired": "expired"
     },
     "podarok": {
-      "eyebrow": "Subscription «{{name}}»",
+      "eyebrow": "Subscription “{{name}}”",
       "eyebrowNoTariff": "Subscription",
       "tagLeft": "Left",
       "tagUntil": "until {{date}}",
@@ -312,22 +312,22 @@
         "title": "Subscription",
         "accent": "is ending",
         "leadAuto": "It will renew itself from your balance. Make sure the balance is enough.",
-        "leadManual": "Auto-renewal is off: renew so the VPN keeps working after {{date}}."
+        "leadManual": "Auto-renewal is off. Renew so the VPN keeps working after {{date}}."
       },
       "new": {
         "title": "Now",
         "accent": "connect",
-        "lead": "The subscription is paid. We will pick an app for your phone or computer and add the subscription: a couple of minutes."
+        "lead": "The subscription is paid. We will pick an app for your phone or computer and add the subscription, which takes a couple of minutes."
       },
       "expired": {
         "title": "Subscription",
         "accent": "has ended",
-        "lead": "{{when}}. Your devices and settings are kept: after renewal everything works again.",
-        "leadNoDate": "Your devices and settings are kept: after renewal everything works again."
+        "lead": "{{when}}. Your devices and settings are kept, so everything works again after renewal.",
+        "leadNoDate": "Your devices and settings are kept, so everything works again after renewal."
       },
       "devicesHead": "Devices · {{used}} of {{limit}}",
       "devicesHeadUnlimited": "Devices · {{used}}",
-      "trafficZero": "No traffic yet: it appears once you connect a device.",
+      "trafficZero": "Traffic appears once you connect a device.",
       "trafficReset": "{{pct}}% used. Resets on {{date}}.",
       "trafficOff": "Traffic comes back after renewal.",
       "tariff": "Plan",
@@ -337,19 +337,33 @@
       "loginTitle": "Complex inside.",
       "loginAccent": "Simple to connect.",
       "balanceEb": "Balance",
-      "balanceLead": "Auto-renewal takes the payment from here a few days before the subscription ends. Top-up and history are below.",
+      "balanceLead": "Auto-renewal pays for the subscription from here. If the balance is too low, the subscription will not renew. Top-up and history are below.",
       "friendsEb": "Invite",
       "friendsTitle": "Give VPN",
       "friendsAccent": "to a friend",
-      "friendsLead": "Share your link: {{percent}}% of every friend's payment goes to your balance.",
+      "friendsLead": "Send a friend your link. {{percent}}% of each of their payments goes to your balance.",
       "friendsTag": "Earned",
       "friendsTagNote": "all time",
       "friendsCountEb": "Friends",
       "friendsActive": "{{count}} active",
-      "friendsCountNote": "{{percent}}% comes from active friends' payments.",
+      "friendsCountNote": "{{percent}}% of their payments comes to you.",
       "friendsTagZero": "Your share",
       "friendsTagZeroNote": "of every payment",
-      "friendsNone": "none yet"
+      "friendsNone": "none yet",
+      "skip": "Skip to content",
+      "daysWord_one": "day",
+      "daysWord_other": "days",
+      "hoursWord_one": "hour",
+      "hoursWord_other": "hours",
+      "freeSlots_one": "{{count}} slot free",
+      "freeSlots_other": "{{count}} slots free",
+      "friendsWord_one": "friend",
+      "friendsWord_other": "friends",
+      "payingCount_one": "{{count}} pays",
+      "payingCount_other": "{{count}} pay",
+      "autopayNote_one": "Auto-renewal takes the payment from your balance {{count}} day before the subscription ends. If the balance is too low, the subscription will not renew.",
+      "autopayNote_other": "Auto-renewal takes the payment from your balance {{count}} days before the subscription ends. If the balance is too low, the subscription will not renew.",
+      "friendsCountNoteZero": "Your invite link is below."
     }
   }
 }

@@ -24,7 +24,7 @@ describe('FriendsGift', () => {
   it('есть друзья и заработок: число активных и сумма на ярлыке', () => {
     render(<FriendsGift total={7} active={4} earned="+840 ₽" earnedZero={false} percent={25} />);
     expect(screen.getByTestId('friends-count').textContent).toContain(
-      'origami.podarok.friendsActive',
+      'origami.podarok.friendsWord',
     );
     expect(screen.getByTestId('friends-gift').querySelector('.pk-tag')?.textContent).toContain(
       '+840 ₽',

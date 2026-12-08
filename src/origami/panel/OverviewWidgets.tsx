@@ -85,7 +85,7 @@ export default function OverviewWidgets({
       ? t('origami.overview.devicesNone')
       : limit > 0 && free === 0
         ? t('origami.overview.devicesFull')
-        : t('origami.overview.devicesFree', { count: free });
+        : t('origami.podarok.freeSlots', { count: free });
 
   const kind = giftKind(state, sub);
   const lead = (() => {
@@ -95,7 +95,7 @@ export default function OverviewWidgets({
         : t('origami.podarok.expired.lead', { when: capitalize(relativeDaysAgo(ago, lang)) });
     if (kind === 'urgent')
       return sub.autopay_enabled
-        ? t('origami.podarok.urgent.leadAuto')
+        ? t('origami.podarok.autopayNote', { count: sub.autopay_days_before })
         : t('origami.podarok.urgent.leadManual', { date: until });
     return t(`origami.podarok.${kind}.lead`, { date: until });
   })();
@@ -105,7 +105,7 @@ export default function OverviewWidgets({
       : {
           label: t('origami.podarok.tagLeft'),
           value: String(Math.max(0, sub.days_left || 0)),
-          unit: t('origami.strip.left_unit'),
+          unit: t('origami.podarok.daysWord', { count: Math.max(0, sub.days_left || 0) }),
           note: until ? t('origami.podarok.tagUntil', { date: until }) : undefined,
           stamp:
             kind === 'urgent'
@@ -267,9 +267,11 @@ export default function OverviewWidgets({
             <div className="og-eyebrow">{t('origami.overview.friends')}</div>
             <div className="pk-val">
               {referral.total}
-              <small>{t('origami.overview.friendsActive', { count: referral.active })}</small>
+              <small>{t('origami.podarok.friendsWord', { count: referral.total })}</small>
             </div>
             <p className="og-sm" style={{ marginTop: 6 }}>
+              {referral.total > 0 &&
+                `${t('origami.podarok.payingCount', { count: referral.active })}. `}
               {t('origami.overview.friendsEarned', {
                 earned: referral.earnedText,
                 percent: referral.percent,

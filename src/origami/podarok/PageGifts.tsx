@@ -19,7 +19,7 @@ export function BalanceGift({ amount, currency }: { amount: string; currency: st
         >
           <div className="og-eyebrow">{t('origami.podarok.balanceEb')}</div>
           <div className="pk-big pk-sub-days">
-            {amount}
+            {amount.replace(/[,.]00$/, '')}
             <small>{currency}</small>
           </div>
           <p className="pk-lead">{t('origami.podarok.balanceLead')}</p>
@@ -81,11 +81,13 @@ export function FriendsGift({
             <small>
               {total === 0
                 ? t('origami.podarok.friendsNone')
-                : t('origami.podarok.friendsActive', { count: active })}
+                : t('origami.podarok.friendsWord', { count: total })}
             </small>
           </div>
           <p className="og-sm" style={{ marginTop: 12 }}>
-            {t('origami.podarok.friendsCountNote', { percent })}
+            {total === 0
+              ? t('origami.podarok.friendsCountNoteZero')
+              : `${t('origami.podarok.payingCount', { count: active })}. ${t('origami.podarok.friendsCountNote', { percent })}`}
           </p>
         </section>
       </div>

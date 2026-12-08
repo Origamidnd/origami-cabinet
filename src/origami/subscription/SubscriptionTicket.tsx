@@ -78,7 +78,7 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
               <div className="pk-tag pk-tag2" data-testid="sub-renewal">
                 <div className="pk-tag-eb">{t('origami.subscriptionPage.renewal')}</div>
                 <div className="og-ticket-autopay">{p.autopay}</div>
-                <p>{t('origami.subscriptionPage.renewalNote')}</p>
+                <p>{t('origami.podarok.autopayNote', { count: sub.autopay_days_before })}</p>
               </div>
             ) : null
           }
@@ -93,15 +93,13 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
             </>
           ) : (
             <>
-              <div className="og-eyebrow">{t('origami.subscriptionPage.left')}</div>
+              <h2 className="og-eyebrow pk-h2-eb">{t('origami.subscriptionPage.left')}</h2>
               <div className="pk-big pk-sub-days" data-testid="ticket-days">
                 {st.amount}
                 <small>
-                  {t(
-                    st.unit === 'h'
-                      ? 'origami.subscriptionPage.hoursUnit'
-                      : 'origami.subscriptionPage.daysUnit',
-                  )}
+                  {t(st.unit === 'h' ? 'origami.podarok.hoursWord' : 'origami.podarok.daysWord', {
+                    count: st.amount,
+                  })}
                 </small>
               </div>
               {until && (
@@ -184,7 +182,7 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
           {free !== null && (
             <p className="og-sm" style={{ marginTop: 6 }}>
               {free > 0
-                ? t('origami.subscriptionPage.free', { count: free })
+                ? t('origami.podarok.freeSlots', { count: free })
                 : t('origami.subscriptionPage.noFree')}
             </p>
           )}

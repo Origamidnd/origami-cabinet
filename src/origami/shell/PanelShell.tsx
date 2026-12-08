@@ -124,6 +124,9 @@ export default function PanelShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="og-panel og-shell min-h-viewport" data-mobile-nav={desktop ? 'off' : 'on'}>
+      <a href="#og-main" className="og-skip">
+        {t('origami.podarok.skip')}
+      </a>
       <ShellGlobals />
 
       {desktop ? (
@@ -208,7 +211,7 @@ export default function PanelShell({ children }: { children: ReactNode }) {
         </>
       )}
 
-      <main className="og-panel-main">
+      <main className="og-panel-main" id="og-main" tabIndex={-1}>
         <div className="og-panel-in mx-auto max-w-6xl">{children}</div>
       </main>
     </div>

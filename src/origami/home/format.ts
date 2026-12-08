@@ -22,7 +22,10 @@ export function longDate(value: string | null | undefined, lang: string): string
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+  // «4 декабря 2026», без «г.»: в связном тексте год пишется без сокращения
+  return date
+    .toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })
+    .replace(/\s*г\.$/u, '');
 }
 
 /** Сколько целых суток прошло с даты; отрицательное, если дата в будущем. */
