@@ -1,5 +1,6 @@
 import { ORIGAMI_SHELL } from '../origami/shell/config';
 import { FriendsGift } from '../origami/podarok/PageGifts';
+import ReferralBoard from '../origami/podarok/ReferralBoard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -182,7 +183,10 @@ export function RewardSettings({
                   disabled={pending}
                   aria-pressed={selected}
                   onClick={() =>
-                    onChange({ reward_preference: kind.value, set_reward_preference: true })
+                    onChange({
+                      reward_preference: kind.value,
+                      set_reward_preference: true,
+                    })
                   }
                   className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors disabled:opacity-60 ${
                     selected
@@ -243,14 +247,22 @@ export function RewardSettings({
                 'auto',
                 (terms.days_target_subscription_id ?? null) === null,
                 t('referral.rewardSettings.targetAuto'),
-                () => onChange({ days_target_subscription_id: null, set_days_target: true }),
+                () =>
+                  onChange({
+                    days_target_subscription_id: null,
+                    set_days_target: true,
+                  }),
               )}
               {options.map((option) =>
                 choice(
                   String(option.id),
                   terms.days_target_subscription_id === option.id,
                   optionLabel(option),
-                  () => onChange({ days_target_subscription_id: option.id, set_days_target: true }),
+                  () =>
+                    onChange({
+                      days_target_subscription_id: option.id,
+                      set_days_target: true,
+                    }),
                 ),
               )}
             </div>
@@ -338,12 +350,20 @@ export function ProgrammeTerms({ terms }: { terms: ReferralTerms }) {
                 <span>
                   {lvl.required_referrals > 0
                     ? lvl.required_referrals_active_only
-                      ? t('referral.terms.fromActive', { count: lvl.required_referrals })
-                      : t('referral.terms.fromAny', { count: lvl.required_referrals })
+                      ? t('referral.terms.fromActive', {
+                          count: lvl.required_referrals,
+                        })
+                      : t('referral.terms.fromAny', {
+                          count: lvl.required_referrals,
+                        })
                     : t('referral.terms.startingLevel')}
                 </span>
                 {lvl.referee_reward && (
-                  <span>{t('referral.terms.refereeGets', { reward: lvl.referee_reward })}</span>
+                  <span>
+                    {t('referral.terms.refereeGets', {
+                      reward: lvl.referee_reward,
+                    })}
+                  </span>
                 )}
               </div>
             </li>
@@ -366,7 +386,9 @@ export function ProgrammeTerms({ terms }: { terms: ReferralTerms }) {
 
       {terms.personal_percent != null && (
         <p className="mt-4 rounded-xl border border-warning-500/25 bg-warning-500/10 p-3 text-sm text-warning-300">
-          {t('referral.terms.personalRate', { percent: terms.personal_percent })}
+          {t('referral.terms.personalRate', {
+            percent: terms.personal_percent,
+          })}
         </p>
       )}
 
@@ -519,7 +541,10 @@ export default function Referral() {
       const money = earning.amount_rubles ?? 0;
       const daysLabel = days
         ? earning.tariff_name
-          ? t('referral.daysWithTariff', { count: days, tariff: earning.tariff_name })
+          ? t('referral.daysWithTariff', {
+              count: days,
+              tariff: earning.tariff_name,
+            })
           : t('referral.days', { count: days })
         : '';
 
@@ -610,9 +635,15 @@ export default function Referral() {
     const botName = branding?.name || import.meta.env.VITE_APP_NAME || 'Cabinet';
     const shareText = isLevelsScheme
       ? terms?.referee_bonus_description
-        ? t('referral.shareMessageBonus', { bonus: terms.referee_bonus_description, botName })
+        ? t('referral.shareMessageBonus', {
+            bonus: terms.referee_bonus_description,
+            botName,
+          })
         : t('referral.shareMessagePlain', { botName })
-      : t('referral.shareMessage', { percent: info?.commission_percent || 0, botName });
+      : t('referral.shareMessage', {
+          percent: info?.commission_percent || 0,
+          botName,
+        });
 
     if (navigator.share) {
       navigator
@@ -668,8 +699,19 @@ export default function Referral() {
   const showRejectedSection = partnerStatusValue === 'rejected';
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">{t('referral.title')}</h1>
+    <div className={ORIGAMI_SHELL === 'panel' ? 'space-y-6 og og-wide pk pk-ref-page' : 'space-y-6'}>
+      {ORIGAMI_SHELL === 'panel' ? (
+        <div className="og og-wide">
+          <div className="og-page-head">
+            <div>
+              <div className="og-eyebrow">{t('origami.podarok.ref.pageEb')}</div>
+              <h1 className="og-h1 og-h1-panel">{t('referral.title')}</h1>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">{t('referral.title')}</h1>
+      )}
 
       {/* Origami: в панели при простой схеме - «подарок» (ЛК v2) вместо карточек статистики */}
       {ORIGAMI_SHELL === 'panel' && !isTiersScheme && !isLevelsScheme ? (
@@ -698,7 +740,9 @@ export default function Referral() {
             tone="success"
             subValue={
               info?.total_earnings_days
-                ? t('referral.stats.earnedDays', { count: info.total_earnings_days })
+                ? t('referral.stats.earnedDays', {
+                    count: info.total_earnings_days,
+                  })
                 : undefined
             }
           />
@@ -719,7 +763,9 @@ export default function Referral() {
                   ? t('referral.stats.levelNotReached')
                   : String(terms?.tier_current_level)
                 : isLevelsScheme
-                  ? t('referral.stats.levelsValue', { count: terms?.max_level_depth || 1 })
+                  ? t('referral.stats.levelsValue', {
+                      count: terms?.max_level_depth || 1,
+                    })
                   : `${info?.commission_percent || 0}%`
             }
             icon={<PercentIcon className="h-5 w-5" />}
@@ -728,89 +774,205 @@ export default function Referral() {
         </div>
       )}
 
-      {/* Referral Links */}
-      <div className="bento-card">
-        <h2 className="mb-4 text-lg font-semibold text-dark-100">{t('referral.yourLink')}</h2>
-        <div className="space-y-3">
-          {/* Bot link */}
-          {botReferralLink && (
-            <div>
-              <div className="mb-1.5 flex items-center gap-2 text-sm font-medium text-dark-300">
-                <TelegramIcon className="h-4 w-4 text-accent-400" />
-                {t('referral.botLink')}
-              </div>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                  type="text"
-                  readOnly
-                  value={botReferralLink}
-                  className="input min-w-0 flex-1 text-sm"
-                />
-                <button
-                  onClick={() => copyLink(botReferralLink, 'bot')}
-                  className={`btn-primary shrink-0 px-4 ${
-                    copiedLink === 'bot' ? 'bg-success-500 hover:bg-success-500' : ''
-                  }`}
-                >
-                  {copiedLink === 'bot' ? <CheckIcon /> : <CopyIcon />}
-                  <span className="ml-2">
-                    {copiedLink === 'bot' ? t('referral.copied') : t('referral.copyLink')}
-                  </span>
-                </button>
-              </div>
-            </div>
-          )}
-          {/* Cabinet link */}
-          <div>
-            <div className="mb-1.5 flex items-center gap-2 text-sm font-medium text-dark-300">
-              <LinkIcon className="h-4 w-4 text-accent-400" />
-              {t('referral.cabinetLink')}
-            </div>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <input
-                type="text"
-                readOnly
-                value={referralLink}
-                className="input min-w-0 flex-1 text-sm"
-              />
-              {/* На телефоне кнопки делят ряд поровну: в своих размерах
+      {/* Origami: в панели ссылки, условия, друзья и начисления - одна доска «Подарка» */}
+      {ORIGAMI_SHELL === 'panel' ? (
+        <ReferralBoard
+          links={[
+            ...(botReferralLink
+              ? [
+                  {
+                    id: 'bot' as const,
+                    label: t('referral.botLink'),
+                    url: botReferralLink,
+                  },
+                ]
+              : []),
+            ...(referralLink
+              ? [
+                  {
+                    id: 'cabinet' as const,
+                    label: t('referral.cabinetLink'),
+                    url: referralLink,
+                  },
+                ]
+              : []),
+          ]}
+          copied={copiedLink}
+          onCopy={(l) => copyLink(l.url, l.id)}
+          onShare={shareLink}
+          shareDisabled={!referralLink}
+          hint={
+            isLevelsScheme
+              ? t('referral.shareHintLevels')
+              : t('referral.shareHint', {
+                  percent: info?.commission_percent || 0,
+                })
+          }
+          terms={
+            terms && terms.scheme !== 'levels'
+              ? [
+                  {
+                    label: t('referral.terms.commission'),
+                    value: `${terms.commission_percent}%`,
+                  },
+                  {
+                    label: t('referral.terms.minTopup'),
+                    value: `${formatAmount(terms.minimum_topup_rubles).replace(/[,.]00$/, '')}\u00A0${currencySymbol}`,
+                  },
+                  ...(terms.first_topup_bonus_kopeks > 0
+                    ? [
+                        {
+                          label: t('referral.terms.newUserBonus'),
+                          value: formatPositive(terms.first_topup_bonus_rubles).replace(
+                            /[,.]00(?=\D*$)/,
+                            '',
+                          ),
+                        },
+                      ]
+                    : []),
+                  ...(terms.inviter_bonus_kopeks > 0
+                    ? [
+                        {
+                          label: t('referral.terms.inviterBonus'),
+                          value: formatPositive(terms.inviter_bonus_rubles).replace(
+                            /[,.]00(?=\D*$)/,
+                            '',
+                          ),
+                        },
+                      ]
+                    : []),
+                ]
+              : null
+          }
+          termsNode={terms?.scheme === 'levels' ? programTerms : undefined}
+          friends={(referralList?.items ?? []).map((ref) => ({
+            id: ref.id,
+            name: ref.first_name || ref.username || t('referral.anonymousUser', { id: ref.id }),
+            date: new Date(ref.created_at)
+              .toLocaleDateString(i18n.language, {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })
+              .replace(/\s*г\.$/u, ''),
+            paid: ref.has_paid,
+          }))}
+          earnings={(earnings?.items ?? []).map((e) => ({
+            id: e.id,
+            name: e.referral_first_name || e.referral_username || t('referral.anonymousReferral'),
+            meta: [
+              t(`referral.reasons.${e.reason}`, e.reason),
+              (e.level ?? 1) > 1 ? t('referral.levelBadge', { count: e.level ?? 1 }) : '',
+              new Date(e.created_at).toLocaleDateString(i18n.language),
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            amount: formatEarning(e),
+          }))}
+          partner={
+            terms?.partner_section_visible !== false && showApplySection
+              ? {
+                  title: t('referral.partner.becomePartner'),
+                  text: t(
+                    withdrawalTurnedOff
+                      ? 'referral.partner.becomePartnerDescNoWithdrawal'
+                      : 'referral.partner.becomePartnerDesc',
+                  ),
+                  button: t('referral.partner.applyButton'),
+                  onClick: () => navigate('/referral/partner/apply'),
+                }
+              : null
+          }
+        />
+      ) : (
+        <>
+          {/* Referral Links */}
+          <div className="bento-card">
+            <h2 className="mb-4 text-lg font-semibold text-dark-100">{t('referral.yourLink')}</h2>
+            <div className="space-y-3">
+              {/* Bot link */}
+              {botReferralLink && (
+                <div>
+                  <div className="mb-1.5 flex items-center gap-2 text-sm font-medium text-dark-300">
+                    <TelegramIcon className="h-4 w-4 text-accent-400" />
+                    {t('referral.botLink')}
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      type="text"
+                      readOnly
+                      value={botReferralLink}
+                      className="input min-w-0 flex-1 text-sm"
+                    />
+                    <button
+                      onClick={() => copyLink(botReferralLink, 'bot')}
+                      className={`btn-primary shrink-0 px-4 ${
+                        copiedLink === 'bot' ? 'bg-success-500 hover:bg-success-500' : ''
+                      }`}
+                    >
+                      {copiedLink === 'bot' ? <CheckIcon /> : <CopyIcon />}
+                      <span className="ml-2">
+                        {copiedLink === 'bot' ? t('referral.copied') : t('referral.copyLink')}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              )}
+              {/* Cabinet link */}
+              <div>
+                <div className="mb-1.5 flex items-center gap-2 text-sm font-medium text-dark-300">
+                  <LinkIcon className="h-4 w-4 text-accent-400" />
+                  {t('referral.cabinetLink')}
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    type="text"
+                    readOnly
+                    value={referralLink}
+                    className="input min-w-0 flex-1 text-sm"
+                  />
+                  {/* На телефоне кнопки делят ряд поровну: в своих размерах
                   «Поделиться» вылезала за поле на 360. */}
-              <div className="grid grid-cols-2 gap-2 sm:flex">
-                <button
-                  onClick={() => copyLink(referralLink, 'cabinet')}
-                  disabled={!referralLink}
-                  className={`btn-secondary min-w-0 shrink-0 px-4 ${
-                    copiedLink === 'cabinet' ? 'bg-success-500 hover:bg-success-500' : ''
-                  } ${!referralLink ? 'cursor-not-allowed opacity-50' : ''}`}
-                >
-                  {copiedLink === 'cabinet' ? <CheckIcon /> : <CopyIcon />}
-                  <span className="ml-2">
-                    {copiedLink === 'cabinet' ? t('referral.copied') : t('referral.copyLink')}
-                  </span>
-                </button>
-                <button
-                  onClick={shareLink}
-                  disabled={!referralLink}
-                  className={`btn-secondary flex min-w-0 shrink-0 items-center justify-center px-4 ${
-                    !referralLink ? 'cursor-not-allowed opacity-50' : ''
-                  }`}
-                >
-                  <ShareIcon className="h-4 w-4" />
-                  <span className="ml-2">{t('referral.shareButton')}</span>
-                </button>
+                  <div className="grid grid-cols-2 gap-2 sm:flex">
+                    <button
+                      onClick={() => copyLink(referralLink, 'cabinet')}
+                      disabled={!referralLink}
+                      className={`btn-secondary min-w-0 shrink-0 px-4 ${
+                        copiedLink === 'cabinet' ? 'bg-success-500 hover:bg-success-500' : ''
+                      } ${!referralLink ? 'cursor-not-allowed opacity-50' : ''}`}
+                    >
+                      {copiedLink === 'cabinet' ? <CheckIcon /> : <CopyIcon />}
+                      <span className="ml-2">
+                        {copiedLink === 'cabinet' ? t('referral.copied') : t('referral.copyLink')}
+                      </span>
+                    </button>
+                    <button
+                      onClick={shareLink}
+                      disabled={!referralLink}
+                      className={`btn-secondary flex min-w-0 shrink-0 items-center justify-center px-4 ${
+                        !referralLink ? 'cursor-not-allowed opacity-50' : ''
+                      }`}
+                    >
+                      <ShareIcon className="h-4 w-4" />
+                      <span className="ml-2">{t('referral.shareButton')}</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
+            <p className="mt-3 text-sm text-dark-500">
+              {isLevelsScheme
+                ? t('referral.shareHintLevels')
+                : t('referral.shareHint', {
+                    percent: info?.commission_percent || 0,
+                  })}
+            </p>
           </div>
-        </div>
-        <p className="mt-3 text-sm text-dark-500">
-          {isLevelsScheme
-            ? t('referral.shareHintLevels')
-            : t('referral.shareHint', { percent: info?.commission_percent || 0 })}
-        </p>
-      </div>
 
-      {/* Program Terms */}
-      {programTerms}
+          {/* Program Terms */}
+          {programTerms}
+        </>
+      )}
 
       {/* Reward Settings */}
       {terms && (
@@ -833,110 +995,118 @@ export default function Referral() {
         </div>
       )}
 
-      {/* Referrals List */}
-      <div className="bento-card">
-        <h2 className="mb-4 text-lg font-semibold text-dark-100">{t('referral.yourReferrals')}</h2>
-        {referralList?.items && referralList.items.length > 0 ? (
-          <div className="space-y-3">
-            {referralList.items.map((ref) => (
-              <div
-                key={ref.id}
-                // Ник без пробелов выталкивал бейдж статуса за карточку.
-                className="flex items-center justify-between gap-3 rounded-xl border border-dark-700/30 bg-dark-800/30 p-3"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="font-medium text-dark-100 [overflow-wrap:anywhere]">
-                    {ref.first_name || ref.username || t('referral.anonymousUser', { id: ref.id })}
+      {ORIGAMI_SHELL !== 'panel' && (
+        <>
+          {/* Referrals List */}
+          <div className="bento-card">
+            <h2 className="mb-4 text-lg font-semibold text-dark-100">
+              {t('referral.yourReferrals')}
+            </h2>
+            {referralList?.items && referralList.items.length > 0 ? (
+              <div className="space-y-3">
+                {referralList.items.map((ref) => (
+                  <div
+                    key={ref.id}
+                    // Ник без пробелов выталкивал бейдж статуса за карточку.
+                    className="flex items-center justify-between gap-3 rounded-xl border border-dark-700/30 bg-dark-800/30 p-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium text-dark-100 [overflow-wrap:anywhere]">
+                        {ref.first_name ||
+                          ref.username ||
+                          t('referral.anonymousUser', { id: ref.id })}
+                      </div>
+                      <div className="mt-0.5 text-xs text-dark-500">
+                        {new Date(ref.created_at).toLocaleDateString(i18n.language)}
+                      </div>
+                    </div>
+                    {ref.has_paid ? (
+                      <span className="badge-success shrink-0">{t('referral.status.paid')}</span>
+                    ) : (
+                      <span className="badge-neutral shrink-0">{t('referral.status.pending')}</span>
+                    )}
                   </div>
-                  <div className="mt-0.5 text-xs text-dark-500">
-                    {new Date(ref.created_at).toLocaleDateString(i18n.language)}
-                  </div>
-                </div>
-                {ref.has_paid ? (
-                  <span className="badge-success shrink-0">{t('referral.status.paid')}</span>
-                ) : (
-                  <span className="badge-neutral shrink-0">{t('referral.status.pending')}</span>
-                )}
+                ))}
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="py-12 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-dark-800">
-              <UsersIcon className="h-8 w-8 text-dark-500" />
-            </div>
-            <div className="text-dark-400">{t('referral.noReferrals')}</div>
-          </div>
-        )}
-      </div>
-
-      {/* Earnings History */}
-      {earnings?.items && earnings.items.length > 0 && (
-        <div className="bento-card">
-          <h2 className="mb-4 text-lg font-semibold text-dark-100">
-            {t('referral.earningsHistory')}
-          </h2>
-          <div className="space-y-3">
-            {earnings.items.map((earning) => (
-              <div
-                key={earning.id}
-                // Начисление бывает длинным («+1 234,56 ₽ + 90 дн. «Тариф»»): оно
-                // занимает не больше половины строки и переносится, имя — остаток.
-                className="flex items-start justify-between gap-3 rounded-xl border border-dark-700/30 bg-dark-800/30 p-3"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="text-dark-100 [overflow-wrap:anywhere]">
-                    {earning.referral_first_name ||
-                      earning.referral_username ||
-                      t('referral.anonymousReferral')}
-                  </div>
-                  <div className="mt-0.5 text-xs text-dark-500">
-                    {t(`referral.reasons.${earning.reason}`, earning.reason)}
-                    {(earning.level ?? 1) > 1 &&
-                      ` • ${t('referral.levelBadge', { count: earning.level ?? 1 })}`}{' '}
-                    • {new Date(earning.created_at).toLocaleDateString(i18n.language)}
-                  </div>
+            ) : (
+              <div className="py-12 text-center">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-dark-800">
+                  <UsersIcon className="h-8 w-8 text-dark-500" />
                 </div>
-                <div className="min-w-0 max-w-[55%] text-right font-semibold text-success-400">
-                  {formatEarning(earning)}
-                </div>
+                <div className="text-dark-400">{t('referral.noReferrals')}</div>
               </div>
-            ))}
+            )}
           </div>
-        </div>
-      )}
 
-      {/* ==================== Partner Application Section ==================== */}
-
-      {/* Status: none — Become a Partner CTA */}
-      {terms?.partner_section_visible !== false && showApplySection && (
-        <div className="bento-card">
-          <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-500/10 text-accent-400">
-              <PartnerIcon className="h-8 w-8" />
-            </div>
-            <div className="flex-1">
-              <h2 className="text-lg font-semibold text-dark-100">
-                {t('referral.partner.becomePartner')}
+          {/* Earnings History */}
+          {earnings?.items && earnings.items.length > 0 && (
+            <div className="bento-card">
+              <h2 className="mb-4 text-lg font-semibold text-dark-100">
+                {t('referral.earningsHistory')}
               </h2>
-              <p className="mt-1 text-sm text-dark-400">
-                {/* Обещать вывод заработка, когда вывод выключен, нельзя: заявку
-                    подадут ради того, чего не будет. */}
-                {t(
-                  withdrawalTurnedOff
-                    ? 'referral.partner.becomePartnerDescNoWithdrawal'
-                    : 'referral.partner.becomePartnerDesc',
-                )}
-              </p>
-              <button
-                onClick={() => navigate('/referral/partner/apply')}
-                className="btn-primary mt-4 px-6"
-              >
-                {t('referral.partner.applyButton')}
-              </button>
+              <div className="space-y-3">
+                {earnings.items.map((earning) => (
+                  <div
+                    key={earning.id}
+                    // Начисление бывает длинным («+1 234,56 ₽ + 90 дн. «Тариф»»): оно
+                    // занимает не больше половины строки и переносится, имя — остаток.
+                    className="flex items-start justify-between gap-3 rounded-xl border border-dark-700/30 bg-dark-800/30 p-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="text-dark-100 [overflow-wrap:anywhere]">
+                        {earning.referral_first_name ||
+                          earning.referral_username ||
+                          t('referral.anonymousReferral')}
+                      </div>
+                      <div className="mt-0.5 text-xs text-dark-500">
+                        {t(`referral.reasons.${earning.reason}`, earning.reason)}
+                        {(earning.level ?? 1) > 1 &&
+                          ` • ${t('referral.levelBadge', { count: earning.level ?? 1 })}`}{' '}
+                        • {new Date(earning.created_at).toLocaleDateString(i18n.language)}
+                      </div>
+                    </div>
+                    <div className="min-w-0 max-w-[55%] text-right font-semibold text-success-400">
+                      {formatEarning(earning)}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        </div>
+          )}
+
+          {/* ==================== Partner Application Section ==================== */}
+
+          {/* Status: none — Become a Partner CTA */}
+          {terms?.partner_section_visible !== false && showApplySection && (
+            <div className="bento-card">
+              <div className="flex items-start gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-500/10 text-accent-400">
+                  <PartnerIcon className="h-8 w-8" />
+                </div>
+                <div className="flex-1">
+                  <h2 className="text-lg font-semibold text-dark-100">
+                    {t('referral.partner.becomePartner')}
+                  </h2>
+                  <p className="mt-1 text-sm text-dark-400">
+                    {/* Обещать вывод заработка, когда вывод выключен, нельзя: заявку
+                    подадут ради того, чего не будет. */}
+                    {t(
+                      withdrawalTurnedOff
+                        ? 'referral.partner.becomePartnerDescNoWithdrawal'
+                        : 'referral.partner.becomePartnerDesc',
+                    )}
+                  </p>
+                  <button
+                    onClick={() => navigate('/referral/partner/apply')}
+                    className="btn-primary mt-4 px-6"
+                  >
+                    {t('referral.partner.applyButton')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {/* Status: pending — Application Under Review */}

@@ -845,3 +845,268 @@ html.dark .og-cn.pk .og-btn:not(.og-btn-ghost) {
   padding: 0;
   margin: -12px 0;
 }
+
+/* ---------- правки 17.12 ---------- */
+/* выделение текста видно на любой плоскости: тушь на светлом, хурма на тёмном */
+html:root ::selection {
+  background: #16203c;
+  color: #fbe3cc;
+}
+html.dark:root ::selection {
+  background: #f08a3e;
+  color: #16203c;
+}
+html:root :is(.pk-pers, .pk-tag, .pk-tag2) ::selection {
+  background: #16203c;
+  color: #fbe3cc;
+}
+html:root .pk-inkpl ::selection {
+  background: #e0702b;
+  color: #16203c;
+}
+
+/* ярлык: слово не рвётся посередине, длинное название тарифа мельче целиком */
+.pk-tag-num {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  text-wrap: balance;
+}
+.pk-tag-word.pk-tag-long .pk-tag-num {
+  font-size: 30px;
+}
+.pk-tag-word.pk-tag-xlong .pk-tag-num {
+  font-size: 24px;
+}
+/* место под печатью: она не ложится на название */
+.pk-tag:has(.pk-hanko) {
+  padding-bottom: 30px;
+}
+
+/* печать: оттиск тушью на бумаге, а не наклейка с текстом */
+.pk-hanko {
+  width: 70px;
+  height: 70px;
+  padding: 6px;
+  border: 2.5px solid currentColor;
+  box-shadow:
+    inset 0 0 0 3px transparent,
+    inset 0 0 0 4.2px currentColor;
+  background: none;
+  color: #c2321c;
+  font: 800 13px / 1 var(--og-display);
+  letter-spacing: 0.06em;
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+  -webkit-mask: url("../assets/hanko-ink.webp") center / 100% 100% no-repeat;
+  mask: url("../assets/hanko-ink.webp") center / 100% 100% no-repeat;
+  transform: rotate(-11deg);
+}
+@media (max-width: 767px) {
+  .pk-hanko {
+    width: 54px;
+    height: 54px;
+    font-size: 11px;
+  }
+}
+
+/* вход: заголовок по ширине колонки, без разрыва слов */
+.pk-login-gift {
+  container-type: inline-size;
+}
+.pk-login-gift h2 {
+  overflow-wrap: normal;
+  hyphens: manual;
+  font-size: clamp(30px, 13cqi, 56px);
+}
+
+/* ---------- «Друзья»: доска вместо стоковых карточек ---------- */
+.pk-ref-page .og-page-head {
+  margin-bottom: 0;
+}
+.pk-ref .pk-board + .pk-board,
+.pk-ref .pk-ref-stock + .pk-board {
+  margin-top: 24px;
+}
+.pk-ref-h {
+  font: 900 32px / 0.95 var(--og-display);
+  margin: 8px 0 16px;
+}
+.pk-ref-links {
+  display: grid;
+  gap: 14px;
+}
+.pk-ref-link-lbl {
+  font-size: 14px;
+  color: var(--og-muted);
+}
+.pk-ref-link .og-sub-link code {
+  border-style: dashed;
+}
+.pk-ref-share {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--og-crease);
+}
+.pk-ref-share .og-btn {
+  flex: none;
+}
+.pk-ref-terms {
+  margin-top: 8px;
+}
+.pk-ref-terms > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1.5px dashed rgba(127, 135, 170, 0.45);
+}
+.pk-ref-terms > div:last-child {
+  border-bottom: 0;
+}
+.pk-ref-terms dt {
+  font-size: 14px;
+  opacity: 0.85;
+}
+.pk-ref-terms dd {
+  font: 900 30px / 1 var(--og-display);
+  white-space: nowrap;
+}
+.pk-ref-terms > div:first-child dd {
+  font-size: 64px;
+  line-height: 0.85;
+}
+.pk-ref-list {
+  margin-top: 8px;
+}
+.pk-ref-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1.5px dashed var(--og-crease);
+}
+.pk-ref-list li:last-child {
+  border-bottom: 0;
+}
+.pk-ref-who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.pk-ref-who b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pk-ref-mark {
+  flex: none;
+  padding: 5px 9px;
+  border: 1.5px solid var(--og-crease);
+  border-radius: 6px;
+  color: var(--og-muted);
+  font: 500 11px / 1 var(--og-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pk-ref-mark.pk-ref-paid {
+  border: 2px solid currentColor;
+  color: #c2321c;
+  font: 800 13px / 1 var(--og-display);
+  letter-spacing: 0.08em;
+  transform: rotate(-4deg);
+  -webkit-mask: url("../assets/hanko-ink.webp") center / 100% 100% no-repeat;
+  mask: url("../assets/hanko-ink.webp") center / 100% 100% no-repeat;
+}
+html.dark .pk-ref-mark.pk-ref-paid {
+  color: #f27559;
+}
+.pk-ref-sum {
+  flex: none;
+  max-width: 55%;
+  text-align: right;
+  font: 900 24px / 1 var(--og-display);
+  color: var(--og-ok-text, #1f6e4a);
+}
+html.dark .pk-ref-sum {
+  color: #4cc38a;
+}
+.pk-ref-empty {
+  padding: 18px 0 6px;
+}
+.pk-ref-cta {
+  margin-top: 18px;
+}
+/* остальные стоковые блоки страницы (уровни, награда, заявка, вывод) - плоскостью «Подарка» */
+.pk-ref-page > .bento-card,
+.pk-ref-page > div > .bento-card,
+.pk-ref-stock .bento-card {
+  border: 1.5px solid var(--og-line);
+  border-radius: 14px;
+  background: var(--og-plate);
+  box-shadow: 6px 6px 0 var(--pk-shadow);
+}
+html.dark
+  :is(.pk-ref-page > .bento-card, .pk-ref-page > div > .bento-card, .pk-ref-stock .bento-card) {
+  border-color: var(--og-crease);
+}
+.pk-ref-page .bento-card h2 {
+  font: 900 28px / 1 var(--og-display);
+}
+@media (max-width: 767px) {
+  .pk-ref-terms > div:first-child dd {
+    font-size: 52px;
+  }
+  .pk-ref-share {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pk-ref-link .og-sub-link {
+    flex-direction: column;
+  }
+}
+.pk-ref-links {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pk-ref-link {
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .pk-hanko {
+    width: 60px;
+    height: 60px;
+    padding: 5px;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+  .pk-tag:has(.pk-hanko) {
+    padding-bottom: 16px;
+  }
+}
+
+/* печать целиком на бумаге ярлыка, в правом нижнем углу: на хурме оттиск тушью не читается */
+.pk-hanko,
+.pk-gift .pk-hanko {
+  top: auto;
+  right: 10px;
+  bottom: 10px;
+}
+.pk-tag:has(.pk-hanko) {
+  padding-bottom: 64px;
+}
+@media (max-width: 767px) {
+  .pk-hanko,
+  .pk-gift .pk-hanko {
+    top: auto;
+    right: 8px;
+    bottom: 8px;
+  }
+  .pk-tag:has(.pk-hanko) {
+    padding-bottom: 56px;
+  }
+}

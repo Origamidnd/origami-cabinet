@@ -363,7 +363,23 @@
       "payingCount_other": "{{count}} pay",
       "autopayNote_one": "Auto-renewal takes the payment from your balance {{count}} day before the subscription ends. If the balance is too low, the subscription will not renew.",
       "autopayNote_other": "Auto-renewal takes the payment from your balance {{count}} days before the subscription ends. If the balance is too low, the subscription will not renew.",
-      "friendsCountNoteZero": "Your invite link is below."
+      "friendsCountNoteZero": "Your invite link is below.",
+      "ref": {
+        "pageEb": "Friends",
+        "linksEb": "Send to a friend",
+        "linksTitle": "Your link",
+        "copy": "Copy",
+        "copied": "Copied",
+        "share": "Share",
+        "termsEb": "Terms",
+        "friendsEb": "People you invited",
+        "paid": "paid",
+        "waiting": "no payment yet",
+        "emptyTitle": "No one yet",
+        "emptyText": "Send the link to a friend. Once they sign up, they appear here.",
+        "partnerEb": "For partners",
+        "earningsEb": "Earnings"
+      }
     }
   }
 }

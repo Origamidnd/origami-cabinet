@@ -37,10 +37,19 @@ export function Knot() {
   return <span className="pk-knot" aria-hidden="true" />;
 }
 
+/** Слово на ярлыке не рвётся посередине: длинное название тарифа набирается мельче целиком. */
+export function tagSizeClass(value: string): string {
+  if (/^[\d\s.,]+$/.test(value)) return '';
+  const longest = Math.max(0, ...value.split(/\s+/).map((w) => w.length));
+  if (longest > 12) return 'pk-tag-word pk-tag-xlong';
+  if (longest > 7) return 'pk-tag-word pk-tag-long';
+  return 'pk-tag-word';
+}
+
 export function GiftTagView({ tag, className = '' }: { tag: GiftTag; className?: string }) {
   return (
     <div
-      className={`pk-tag ${/^[\d\s.,]+$/.test(tag.value) ? '' : 'pk-tag-word'} ${className}`}
+      className={`pk-tag ${tagSizeClass(tag.value)} ${className}`}
       role="img"
       aria-label={[tag.label, tag.value, tag.unit, tag.note, tag.stamp].filter(Boolean).join(' ')}
     >
