@@ -1,6 +1,7 @@
 import { ORIGAMI_SHELL } from '../origami/shell/config';
-import { FriendsGift } from '../origami/podarok/PageGifts';
-import ReferralBoard from '../origami/podarok/ReferralBoard';
+import type { GiftTag } from '../origami/podarok/Gift';
+import { FriendsGift, LevelsGift } from '../origami/podarok/PageGifts';
+import ReferralBoard, { type RefLadder } from '../origami/podarok/ReferralBoard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -692,6 +693,107 @@ export default function Referral() {
     );
   }
 
+  // Origami: схема уровней в панели - подарок и лестница «Подарка» вместо стоковых карточек.
+  const levelsView = (() => {
+    if (ORIGAMI_SHELL !== 'panel' || !terms || terms.scheme !== 'levels') return null;
+    const levels = terms.levels ?? [];
+    const rewardText = (l: (typeof levels)[number]) =>
+      [l.rewards.join(' + '), l.trigger_label].filter(Boolean).join(' ');
+    const current = levels.find((l) => l.is_current);
+    const paying = current?.pays_referrer ? current : levels.find((l) => l.pays_referrer);
+    const reward = paying ? rewardText(paying) : '';
+    const bonus = terms.referee_bonus_description || '';
+    const lead =
+      bonus && reward
+        ? t('origami.podarok.ref.leadBoth', { bonus, reward })
+        : bonus
+          ? t('origami.podarok.ref.leadBonus', { bonus })
+          : reward
+            ? t('origami.podarok.ref.leadReward', { reward })
+            : t('origami.podarok.ref.leadPlain');
+
+    const money = info?.total_earnings_rubles || 0;
+    const days = info?.total_earnings_days || 0;
+    const earnedTag: GiftTag | null = money
+      ? {
+          label: t('origami.podarok.friendsTag'),
+          value: formatPositive(money).replace(/[,.]00(?=\D*$)/, ''),
+          note: t('origami.podarok.friendsTagNote'),
+        }
+      : days
+        ? {
+            label: t('origami.podarok.friendsTag'),
+            value: String(days),
+            unit: t('origami.podarok.ref.daysUnit'),
+            note: t('origami.podarok.friendsTagNote'),
+          }
+        : null;
+    const tag: GiftTag = isTiersScheme
+      ? terms.tier_current_level == null
+        ? { label: t('referral.stats.yourLevel'), value: t('referral.stats.levelNotReached') }
+        : {
+            label: t('referral.stats.yourLevel'),
+            value: String(terms.tier_current_level),
+            note: levels.length
+              ? t('origami.podarok.ref.levelOf', { total: levels.length })
+              : undefined,
+          }
+      : (earnedTag ?? {
+          label: t('referral.stats.chainDepth'),
+          value: t('referral.stats.levelsValue', { count: terms.max_level_depth || 1 }),
+        });
+
+    const total = info?.total_referrals || 0;
+    const noteParts = [
+      total > 0
+        ? `${t('origami.podarok.payingCount', { count: info?.active_referrals || 0 })}.`
+        : '',
+      isTiersScheme && earnedTag
+        ? `${t('origami.podarok.ref.earnedNote', {
+            earned: [earnedTag.value, earnedTag.unit].filter(Boolean).join('\u00A0'),
+          })}.`
+        : '',
+    ].filter(Boolean);
+    const note = noteParts.length ? noteParts.join(' ') : t('origami.podarok.friendsCountNoteZero');
+
+    // Одинаковая награда другу на всех уровнях пишется один раз под лестницей, а не в каждой ступени.
+    const refereeRewards = levels.map((l) => l.referee_reward || '');
+    const refereeSame =
+      levels.length > 1 &&
+      refereeRewards[0] !== '' &&
+      refereeRewards.every((r) => r === refereeRewards[0]);
+    const progress = tierProgressText(terms, t);
+    const ladder: RefLadder = {
+      mode: isTiersScheme ? t('referral.terms.modeTiers') : t('referral.terms.modeChain'),
+      steps: levels.map((l) => ({
+        level: l.level,
+        title: t('referral.terms.levelLabel', { level: l.level }),
+        current: l.is_current,
+        reward: l.pays_referrer ? rewardText(l) || null : null,
+        condition:
+          l.required_referrals > 0
+            ? l.required_referrals_active_only
+              ? t('referral.terms.fromActive', { count: l.required_referrals })
+              : t('referral.terms.fromAny', { count: l.required_referrals })
+            : t('referral.terms.startingLevel'),
+        referee:
+          !refereeSame && l.referee_reward
+            ? t('referral.terms.refereeGets', { reward: l.referee_reward })
+            : undefined,
+      })),
+      fallback: terms.level_descriptions ?? [],
+      empty: t('referral.terms.noLevels'),
+      foot: [
+        refereeSame ? t('origami.podarok.ref.refereeAll', { reward: refereeRewards[0] }) : '',
+        progress ?? '',
+        terms.personal_percent != null
+          ? t('referral.terms.personalRate', { percent: terms.personal_percent })
+          : '',
+      ].filter(Boolean),
+    };
+    return { lead, tag, note, total, ladder };
+  })();
+
   const partnerStatusValue = partnerStatus?.partner_status ?? 'none';
   const showApplySection = partnerStatusValue === 'none';
   const showPendingSection = partnerStatusValue === 'pending';
@@ -699,7 +801,9 @@ export default function Referral() {
   const showRejectedSection = partnerStatusValue === 'rejected';
 
   return (
-    <div className={ORIGAMI_SHELL === 'panel' ? 'space-y-6 og og-wide pk pk-ref-page' : 'space-y-6'}>
+    <div
+      className={ORIGAMI_SHELL === 'panel' ? 'space-y-6 og og-wide pk pk-ref-page' : 'space-y-6'}
+    >
       {ORIGAMI_SHELL === 'panel' ? (
         <div className="og og-wide">
           <div className="og-page-head">
@@ -714,7 +818,14 @@ export default function Referral() {
       )}
 
       {/* Origami: в панели при простой схеме - «подарок» (ЛК v2) вместо карточек статистики */}
-      {ORIGAMI_SHELL === 'panel' && !isTiersScheme && !isLevelsScheme ? (
+      {levelsView ? (
+        <LevelsGift
+          total={levelsView.total}
+          lead={levelsView.lead}
+          tag={levelsView.tag}
+          note={levelsView.note}
+        />
+      ) : ORIGAMI_SHELL === 'panel' && !isLevelsScheme ? (
         <FriendsGift
           total={info?.total_referrals || 0}
           active={info?.active_referrals || 0}
@@ -844,7 +955,7 @@ export default function Referral() {
                 ]
               : null
           }
-          termsNode={terms?.scheme === 'levels' ? programTerms : undefined}
+          ladder={levelsView?.ladder ?? null}
           friends={(referralList?.items ?? []).map((ref) => ({
             id: ref.id,
             name: ref.first_name || ref.username || t('referral.anonymousUser', { id: ref.id }),

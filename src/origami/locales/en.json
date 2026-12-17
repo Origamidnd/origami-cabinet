@@ -378,7 +378,18 @@
         "emptyTitle": "No one yet",
         "emptyText": "Send the link to a friend. Once they sign up, they appear here.",
         "partnerEb": "For partners",
-        "earningsEb": "Earnings"
+        "earningsEb": "Earnings",
+        "ladderEb": "Levels",
+        "yourLevel": "your level",
+        "noReward": "Nothing for you",
+        "leadBoth": "Send a friend your link. They get {{bonus}}, and you get {{reward}}.",
+        "leadBonus": "Send a friend your link. They get {{bonus}}.",
+        "leadReward": "Send a friend your link. You get {{reward}}.",
+        "leadPlain": "Send a friend your link. The reward depends on your level, see the terms below.",
+        "daysUnit": "days",
+        "levelOf": "of {{total}}",
+        "earnedNote": "Earned for you: {{earned}}",
+        "refereeAll": "Your friend gets {{reward}} at any level."
       }
     }
   }

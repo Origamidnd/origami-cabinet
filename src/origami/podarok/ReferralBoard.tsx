@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckIcon, CopyIcon } from '@/components/icons';
 import { registerOrigamiLocales } from '../i18n';
@@ -35,6 +34,29 @@ export interface RefEarning {
   amount: string;
 }
 
+export interface RefStep {
+  level: number;
+  title: string;
+  current: boolean;
+  /** Что получаете вы; null - на этом уровне вам не начисляется. */
+  reward: string | null;
+  /** Когда уровень действует: «доступен сразу», «от 5 приглашённых». */
+  condition: string;
+  /** Что получает приглашённый. */
+  referee?: string;
+}
+
+/** Схема уровней: лестница вместо четырёх чисел. */
+export interface RefLadder {
+  mode: string;
+  steps: RefStep[];
+  /** Старый сервер без разбора по частям: уровни строками. */
+  fallback: string[];
+  empty: string;
+  /** Строки под лестницей: сколько осталось до следующего уровня, личная ставка. */
+  foot: string[];
+}
+
 export interface RefPartnerCta {
   title: string;
   text: string;
@@ -50,7 +72,7 @@ export default function ReferralBoard({
   shareDisabled,
   hint,
   terms,
-  termsNode,
+  ladder,
   friends,
   earnings,
   partner,
@@ -63,8 +85,8 @@ export default function ReferralBoard({
   hint: string;
   /** Простая схема: условия числами на тёмной плоскости. */
   terms: RefTerm[] | null;
-  /** Схема уровней: стоковая лестница целиком (её правила сложнее четырёх чисел). */
-  termsNode?: ReactNode;
+  /** Схема уровней: лестница на тёмной плоскости. */
+  ladder: RefLadder | null;
   friends: RefFriend[];
   earnings: RefEarning[];
   partner: RefPartnerCta | null;
@@ -73,7 +95,10 @@ export default function ReferralBoard({
   return (
     <div className="og pk og-wide pk-ref">
       <div className="pk-board">
-        <section className={`pk-pl pk-white ${terms ? 'pk-c8' : 'pk-c12'}`} data-testid="ref-links">
+        <section
+          className={`pk-pl pk-white ${terms ? 'pk-c8' : ladder ? 'pk-c7' : 'pk-c12'}`}
+          data-testid="ref-links"
+        >
           <span className="og-eyebrow">{t('origami.podarok.ref.linksEb')}</span>
           <h2 className="pk-ref-h">{t('origami.podarok.ref.linksTitle')}</h2>
           <div className="pk-ref-links">
@@ -123,9 +148,54 @@ export default function ReferralBoard({
             </dl>
           </section>
         )}
-      </div>
 
-      {termsNode && <div className="pk-ref-stock">{termsNode}</div>}
+        {!terms && ladder && (
+          <section className="pk-pl pk-inkpl pk-c5" data-testid="ref-ladder">
+            <span className="og-eyebrow">{t('origami.podarok.ref.ladderEb')}</span>
+            <p className="og-sm pk-ladder-mode">{ladder.mode}</p>
+            {ladder.steps.length > 0 ? (
+              <ol className="pk-ladder">
+                {ladder.steps.map((s) => (
+                  <li key={s.level} className={s.current ? 'pk-step-on' : undefined}>
+                    <span className="pk-step-n" aria-hidden="true">
+                      {s.level}
+                    </span>
+                    <div className="pk-step-body">
+                      <div className="pk-step-head">
+                        <span className="pk-step-title">{s.title}</span>
+                        {s.current && (
+                          <span className="pk-ref-mark pk-ref-paid">
+                            {t('origami.podarok.ref.yourLevel')}
+                          </span>
+                        )}
+                      </div>
+                      <b className={s.reward ? 'pk-step-reward' : 'pk-step-reward pk-step-none'}>
+                        {s.reward ?? t('origami.podarok.ref.noReward')}
+                      </b>
+                      <span className="pk-step-meta">
+                        {[s.condition, s.referee].filter(Boolean).join(' · ')}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : ladder.fallback.length > 0 ? (
+              <ul className="pk-ladder pk-ladder-plain">
+                {ladder.fallback.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="og-sm">{ladder.empty}</p>
+            )}
+            {ladder.foot.map((line) => (
+              <p key={line} className="pk-ladder-foot">
+                {line}
+              </p>
+            ))}
+          </section>
+        )}
+      </div>
 
       <div className="pk-board">
         <section

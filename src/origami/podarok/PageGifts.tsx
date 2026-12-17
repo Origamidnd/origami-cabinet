@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { registerOrigamiLocales } from '../i18n';
-import Gift from './Gift';
+import Gift, { type GiftTag } from './Gift';
 
 registerOrigamiLocales();
 
@@ -88,6 +88,58 @@ export function FriendsGift({
             {total === 0
               ? t('origami.podarok.friendsCountNoteZero')
               : `${t('origami.podarok.payingCount', { count: active })}. ${t('origami.podarok.friendsCountNote', { percent })}`}
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * «Друзья» в панели при схеме уровней: награды не процент, а дни и деньги по таблице уровней. Подарок с тем,
+ * что получат друг и вы, на ярлыке ваш уровень; тёмная плоскость - число друзей и сколько осталось до следующего.
+ */
+export function LevelsGift({
+  total,
+  lead,
+  tag,
+  note,
+}: {
+  total: number;
+  lead: string;
+  tag: GiftTag;
+  note: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="og pk og-wide">
+      <div className="pk-board" style={{ marginTop: 0 }}>
+        <Gift
+          className="pk-c8 pk-page-gift"
+          cx={74}
+          cy={62}
+          label={t('origami.podarok.friendsEb')}
+          testId="friends-gift"
+          tag={tag}
+        >
+          <div className="og-eyebrow">{t('origami.podarok.friendsEb')}</div>
+          <h2>
+            {t('origami.podarok.friendsTitle')} <em>{t('origami.podarok.friendsAccent')}</em>
+          </h2>
+          <p className="pk-lead">{lead}</p>
+        </Gift>
+        <section className="pk-pl pk-inkpl pk-c4" data-testid="friends-count">
+          <div className="og-eyebrow">{t('origami.podarok.friendsCountEb')}</div>
+          <div className="pk-big">
+            {total}
+            <small>
+              {total === 0
+                ? t('origami.podarok.friendsNone')
+                : t('origami.podarok.friendsWord', { count: total })}
+            </small>
+          </div>
+          <p className="og-sm" style={{ marginTop: 12 }}>
+            {note}
           </p>
         </section>
       </div>
