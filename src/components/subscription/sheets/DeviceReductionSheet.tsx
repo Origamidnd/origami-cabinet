@@ -5,6 +5,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi } from '../../../api/subscription';
 import { getErrorMessage } from '../../../utils/subscriptionHelpers';
 import { ChevronRightIcon } from '../../icons';
+import { registerOrigamiLocales } from '../../../origami/i18n';
+
+registerOrigamiLocales();
 
 // ──────────────────────────────────────────────────────────────────
 // Reduce-devices sheet. Self-owns the reduction-info query + mutation;
@@ -122,22 +125,10 @@ export function DeviceReductionSheet({
             <button
               onClick={() =>
                 onTargetDeviceLimitChange(
-                  Math.max(
-                    Math.max(
-                      deviceReductionInfo.min_device_limit,
-                      deviceReductionInfo.connected_devices_count,
-                    ),
-                    targetDeviceLimit - 1,
-                  ),
+                  Math.max(deviceReductionInfo.min_device_limit, targetDeviceLimit - 1),
                 )
               }
-              disabled={
-                targetDeviceLimit <=
-                Math.max(
-                  deviceReductionInfo.min_device_limit,
-                  deviceReductionInfo.connected_devices_count,
-                )
-              }
+              disabled={targetDeviceLimit <= deviceReductionInfo.min_device_limit}
               className="btn-secondary flex h-12 w-12 items-center justify-center !p-0 text-2xl"
               aria-label={t('subscription.additionalOptions.decrementDevices', 'Уменьшить')}
             >
@@ -181,14 +172,6 @@ export function DeviceReductionSheet({
             </div>
           </div>
 
-          {deviceReductionInfo.connected_devices_count > deviceReductionInfo.min_device_limit && (
-            <div className="rounded-lg bg-warning-500/10 p-3 text-center text-sm text-warning-400">
-              {t('subscription.additionalOptions.disconnectDevicesFirst', {
-                count: deviceReductionInfo.connected_devices_count,
-              })}
-            </div>
-          )}
-
           <div className="text-center">
             <div className="text-sm text-dark-400">
               {t('subscription.additionalOptions.newDeviceLimit', {
@@ -197,13 +180,30 @@ export function DeviceReductionSheet({
             </div>
           </div>
 
+          {/* Бот не возвращает деньги и сам отвязывает лишние устройства (devices.py, reduce_devices):
+              говорим об этом до нажатия, а не после. */}
+          <div
+            className="space-y-2 rounded-lg bg-warning-500/10 p-3 text-sm text-warning-400"
+            data-testid="reduce-terms"
+          >
+            <p>{t('origami.reduce.noRefund')}</p>
+            {deviceReductionInfo.connected_devices_count > targetDeviceLimit && (
+              <p data-testid="reduce-unlink">
+                {t('origami.reduce.unlink', {
+                  count: deviceReductionInfo.connected_devices_count - targetDeviceLimit,
+                  connected: deviceReductionInfo.connected_devices_count,
+                  limit: targetDeviceLimit,
+                })}
+              </p>
+            )}
+          </div>
+
           <button
             onClick={() => reduceMutation.mutate()}
             disabled={
               reduceMutation.isPending ||
               targetDeviceLimit >= deviceReductionInfo.current_device_limit ||
-              targetDeviceLimit < deviceReductionInfo.min_device_limit ||
-              targetDeviceLimit < deviceReductionInfo.connected_devices_count
+              targetDeviceLimit < deviceReductionInfo.min_device_limit
             }
             className="btn-primary w-full py-3"
           >

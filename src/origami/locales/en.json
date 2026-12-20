@@ -293,7 +293,8 @@
       "locations": "Locations",
       "packages": "Extra traffic",
       "packageLeft": "{{count}} more days, until {{date}}",
-      "packageExpired": "expired"
+      "packageExpired": "expired",
+      "reduceDevices": "Reduce devices"
     },
     "podarok": {
       "eyebrow": "Subscription “{{name}}”",
@@ -391,6 +392,11 @@
         "earnedNote": "Earned for you: {{earned}}",
         "refereeAll": "Your friend gets {{reward}} at any level."
       }
+    },
+    "reduce": {
+      "noRefund": "I do not refund the period you have already paid for. The new price applies from the next renewal.",
+      "unlink_one": "{{connected}} devices are connected and the new limit is {{limit}}. I will unlink the device connected last.",
+      "unlink_other": "{{connected}} devices are connected and the new limit is {{limit}}. I will unlink the {{count}} devices connected last."
     }
   }
 }

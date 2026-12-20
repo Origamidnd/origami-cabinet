@@ -36,6 +36,8 @@ export interface SubscriptionTicketProps {
   autopay: ReactNode;
   /** Другие способы автоплатежа (свёрнуты), под билетом во всю ширину. */
   autopayMethods?: ReactNode;
+  /** Открыть окно уменьшения лимита; задаётся, только если бот разрешает уменьшить (can_reduce > 0). */
+  onReduceDevices?: () => void;
   /** Показывать ли корешок «Продление»: решает тот же помощник, что и тумблер. */
   showRenewal: boolean;
 }
@@ -196,6 +198,17 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
             >
               <PlusIcon className="h-5 w-5" />
               {t('origami.subscriptionPage.connect')}
+            </button>
+          )}
+          {p.onReduceDevices && (
+            <button
+              type="button"
+              className="og-btn og-btn-sm og-btn-ghost"
+              style={{ marginTop: 10 }}
+              onClick={p.onReduceDevices}
+              data-testid="sub-reduce-devices"
+            >
+              {t('origami.subscriptionPage.reduceDevices')}
             </button>
           )}
         </section>

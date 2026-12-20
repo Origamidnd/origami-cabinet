@@ -323,6 +323,19 @@ export default function Subscription() {
     enabled: !!subscription,
   });
 
+  // Origami: в панели кнопка «Уменьшить число устройств» стоит на плашке «Устройства», а не только внизу
+  // в «Дополнительных опциях». Ключ тот же, что у <DeviceReductionSheet>, поэтому окно берёт ответ из кэша.
+  const { data: reductionInfo } = useQuery({
+    queryKey: ['device-reduction-info', subscriptionId],
+    queryFn: () => subscriptionApi.getDeviceReductionInfo(subscriptionId),
+    enabled:
+      ORIGAMI_SHELL === 'panel' &&
+      !!subscription &&
+      showsAddonOptions(subscription) &&
+      subscription.device_limit > 0,
+  });
+  const canReduceDevices = !!reductionInfo?.available && reductionInfo.can_reduce > 0;
+
   // Pause subscription mutation
   // Auto-close all modals/forms when success notification appears
   const handleCloseAllModals = useCallback(() => {
@@ -519,6 +532,18 @@ export default function Subscription() {
                 }
                 copied={copied}
                 onCopy={copyUrl}
+                onReduceDevices={
+                  canReduceDevices
+                    ? () => {
+                        setShowDeviceReduction(true);
+                        requestAnimationFrame(() =>
+                          document
+                            .getElementById('og-device-reduction')
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+                        );
+                      }
+                    : undefined
+                }
                 showRenewal={showsAutopayToggle(subscription)}
                 autopay={
                   <AutopayToggle
@@ -1156,7 +1181,7 @@ export default function Subscription() {
           />
 
           {/* Reduce Devices */}
-          <div className="mt-4">
+          <div className="mt-4" id="og-device-reduction">
             <DeviceReductionSheet
               open={showDeviceReduction}
               onOpen={() => setShowDeviceReduction(true)}
