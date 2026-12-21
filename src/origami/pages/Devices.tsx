@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { subscriptionApi } from '@/api/subscription';
 import { CheckIcon, PencilIcon, PlusIcon, TrashIcon, XIcon } from '@/components/icons';
+import { DeviceReductionSheet } from '@/components/subscription/sheets/DeviceReductionSheet';
 import { DeviceTopupSheet } from '@/components/subscription/sheets/DeviceTopupSheet';
 import { DEVICE_ALIAS_MAX_LENGTH } from '@/constants/devices';
 import { useTheme } from '@/hooks/useTheme';
@@ -156,6 +157,17 @@ function SubscriptionDevices({
     staleTime: 0,
   });
 
+  // Уменьшение лимита: бот сам решает, можно ли (не ниже тарифа, не для теста). Кнопку показываем,
+  // только если он разрешает и есть что убрать. Ключ тот же, что у окна, поэтому окно берёт ответ из кэша.
+  const { data: reductionInfo } = useQuery({
+    queryKey: ['device-reduction-info', item.id],
+    queryFn: () => subscriptionApi.getDeviceReductionInfo(item.id),
+    enabled: canBuy,
+  });
+  const canReduce = canBuy && !!reductionInfo?.available && reductionInfo.can_reduce > 0;
+  const [reducing, setReducing] = useState(false);
+  const [targetLimit, setTargetLimit] = useState(0);
+
   return (
     <div className="pk-board og-devices" data-testid="devices-sub">
       <section className="pk-pl pk-pers pk-c4" data-testid="devices-slots">
@@ -189,16 +201,35 @@ function SubscriptionDevices({
             {t('origami.podarok.devicesHead', { used: total, limit })}
           </p>
         )}
-        {canBuy && !buying && (
-          <button
-            type="button"
-            className="og-btn og-btn-sm pk-btn-onp"
-            style={{ marginTop: 16 }}
-            data-testid="devices-buy"
-            onClick={() => setBuying(true)}
-          >
-            {t('origami.devicesPage.topUp')}
-          </button>
+        {((canBuy && !buying) || (canReduce && !reducing)) && (
+          <div className="pk-slot-actions">
+            {canBuy && !buying && (
+              <button
+                type="button"
+                className="og-btn og-btn-sm pk-btn-onp"
+                data-testid="devices-buy"
+                onClick={() => {
+                  setReducing(false);
+                  setBuying(true);
+                }}
+              >
+                {t('origami.devicesPage.topUp')}
+              </button>
+            )}
+            {canReduce && !reducing && (
+              <button
+                type="button"
+                className="og-btn og-btn-sm pk-btn-onp"
+                data-testid="devices-reduce"
+                onClick={() => {
+                  setBuying(false);
+                  setReducing(true);
+                }}
+              >
+                {t('origami.devicesPage.reduce')}
+              </button>
+            )}
+          </div>
         )}
       </section>
       <section className="pk-pl pk-white pk-c8">
@@ -213,6 +244,21 @@ function SubscriptionDevices({
               devicesToAdd={devicesToAdd}
               onDevicesToAddChange={setDevicesToAdd}
               purchaseOptions={purchaseOptions}
+              isDark={isDark}
+            />
+          </div>
+        )}
+
+        {canReduce && reducing && (
+          <div className="og-devices-buy" data-testid="devices-reduce-sheet">
+            <DeviceReductionSheet
+              open
+              onOpen={() => setReducing(true)}
+              onClose={() => setReducing(false)}
+              subscriptionPresent
+              subscriptionId={item.id}
+              targetDeviceLimit={targetLimit}
+              onTargetDeviceLimitChange={setTargetLimit}
               isDark={isDark}
             />
           </div>

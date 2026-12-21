@@ -543,6 +543,14 @@ html.dark .pk.pk-page > div > a[class~="bg-accent-500"] {
   min-height: 44px;
 }
 
+/* устройства: «Докупить» и «Уменьшить» под местами, в ряд с переносом */
+.pk-slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
 /* подключение: шапка - полоса хурмы со шнуром по нижнему краю */
 .pk-cn-band {
   position: relative;
