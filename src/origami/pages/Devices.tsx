@@ -13,6 +13,7 @@ import { useDestructiveConfirm } from '@/platform/hooks/useNativeDialog';
 import type { Device, SubscriptionListItem } from '@/types';
 import { needsTariff } from '@/utils/legacySubscription';
 import { DeviceRow } from '../devices/DeviceRow';
+import { DeviceSlots } from '../devices/DeviceSlots';
 import { HelpBlock } from '../home/blocks';
 import { registerOrigamiLocales } from '../i18n';
 import '../styles/origami.css';
@@ -187,14 +188,13 @@ function SubscriptionDevices({
           </small>
         </div>
         {limit > 0 && limit <= 10 && (
-          <ul
-            className="pk-slots"
-            aria-label={t('origami.podarok.devicesHead', { used: total, limit })}
-          >
-            {Array.from({ length: limit }, (_, i) => (
-              <li key={i} className={i < total ? 'pk-on' : ''} />
-            ))}
-          </ul>
+          <DeviceSlots
+            key={data ? 'ready' : 'wait'}
+            total={total}
+            limit={limit}
+            seenKey={data ? `slots:${item.id}` : null}
+            label={t('origami.podarok.devicesHead', { used: total, limit })}
+          />
         )}
         {limit > 10 && (
           <p className="og-sm" style={{ marginTop: 10 }}>

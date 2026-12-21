@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
+import { readSeen, writeSeen } from '../anim/seen';
 import '../styles/podarok.css';
 
 export interface GiftTag {
@@ -46,6 +47,19 @@ export function tagSizeClass(value: string): string {
   return 'pk-tag-word';
 }
 
+/** Печать «шлёпается» на ярлык один раз за вкладку и снова, когда меняется слово («скоро» -> «активна»). */
+function Hanko({ text }: { text: string }) {
+  const [fresh] = useState(() => readSeen('stamp') !== text);
+  useEffect(() => {
+    writeSeen('stamp', text);
+  }, [text]);
+  return (
+    <span className={fresh ? 'pk-hanko pk-hanko-in' : 'pk-hanko'} aria-hidden="true">
+      {text}
+    </span>
+  );
+}
+
 export function GiftTagView({ tag, className = '' }: { tag: GiftTag; className?: string }) {
   return (
     <div
@@ -59,11 +73,7 @@ export function GiftTagView({ tag, className = '' }: { tag: GiftTag; className?:
         {tag.unit && <small>{tag.unit}</small>}
       </div>
       {tag.note && <p>{tag.note}</p>}
-      {tag.stamp && (
-        <span className="pk-hanko" aria-hidden="true">
-          {tag.stamp}
-        </span>
-      )}
+      {tag.stamp && <Hanko key={tag.stamp} text={tag.stamp} />}
     </div>
   );
 }

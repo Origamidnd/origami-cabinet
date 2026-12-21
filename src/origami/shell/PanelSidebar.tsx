@@ -18,7 +18,7 @@ export interface PanelSidebarProps {
   secondary: PanelNavItem[];
   isAdmin: boolean;
   /** Текст баланса уже отформатирован (валюта по языку), `null` пока не загружен. */
-  balanceText: string | null;
+  balanceText: ReactNode;
   canToggleTheme: boolean;
   isDark: boolean;
   onToggleTheme: () => void;

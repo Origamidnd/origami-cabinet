@@ -1,4 +1,5 @@
 import { ORIGAMI_SHELL } from '../origami/shell/config';
+import { CountTo } from '../origami/anim/CountTo';
 import { BalanceGift } from '../origami/podarok/PageGifts';
 import { uiLocale } from '@/utils/uiLocale';
 import { useState, useEffect, useRef } from 'react';
@@ -24,6 +25,7 @@ import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 export default function Balance() {
   const { t } = useTranslation();
   const refreshUser = useAuthStore((state) => state.refreshUser);
+  const userId = useAuthStore((state) => state.user?.id);
   const queryClient = useQueryClient();
   const { formatAmount, currencySymbol } = useCurrency();
   const [searchParams] = useSearchParams();
@@ -187,7 +189,18 @@ export default function Balance() {
         {/* Origami: в панели сумма на «подарке» (ЛК v2), в остальных оболочках стоковая карточка */}
         {ORIGAMI_SHELL === 'panel' ? (
           <BalanceGift
-            amount={formatAmount(balanceData?.balance_rubles || 0)}
+            amount={
+              balanceData ? (
+                <CountTo
+                  value={balanceData.balance_rubles}
+                  seenKey={`balance:${userId ?? ''}`}
+                  delay={0.35}
+                  format={(v) => formatAmount(v).replace(/[,.]00$/, '')}
+                />
+              ) : (
+                formatAmount(0)
+              )
+            }
             currency={currencySymbol}
           />
         ) : (

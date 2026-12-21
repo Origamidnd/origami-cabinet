@@ -11,6 +11,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { useAuthStore } from '@/store/auth';
 import { displayName } from '@/utils/displayName';
+import { CountTo } from '../anim/CountTo';
 import { useHomeState } from '../home/useHomeState';
 import { useWizardProgress } from '../wizard/useWizardProgress';
 import OverviewWidgets from './OverviewWidgets';
@@ -72,7 +73,15 @@ export default function PanelHome({ stock }: { stock: ReactNode }) {
       lang={i18n.language}
       subscription={subscription}
       devices={devices}
-      balanceText={balance ? formatWithCurrency(balance.balance_rubles) : null}
+      balanceText={
+        balance ? (
+          <CountTo
+            value={balance.balance_rubles}
+            seenKey={`balance:${user?.id ?? ''}`}
+            format={formatWithCurrency}
+          />
+        ) : null
+      }
       extras={extras}
       referral={
         referralEnabled && referral

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { registerOrigamiLocales } from '../i18n';
 import Gift, { type GiftTag } from './Gift';
@@ -5,7 +6,7 @@ import Gift, { type GiftTag } from './Gift';
 registerOrigamiLocales();
 
 /** «Баланс» в панели: сумма на подарке вместо стоковой карточки. Пополнение и история ниже - стоковые. */
-export function BalanceGift({ amount, currency }: { amount: string; currency: string }) {
+export function BalanceGift({ amount, currency }: { amount: ReactNode; currency: string }) {
   const { t } = useTranslation();
   return (
     <div className="og pk og-wide">
@@ -19,7 +20,7 @@ export function BalanceGift({ amount, currency }: { amount: string; currency: st
         >
           <div className="og-eyebrow">{t('origami.podarok.balanceEb')}</div>
           <div className="pk-big pk-sub-days">
-            {amount.replace(/[,.]00$/, '')}
+            {typeof amount === 'string' ? amount.replace(/[,.]00$/, '') : amount}
             <small>{currency}</small>
           </div>
           <p className="pk-lead">{t('origami.podarok.balanceLead')}</p>

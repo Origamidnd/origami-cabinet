@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PlusIcon } from '@/components/icons';
@@ -38,7 +38,7 @@ export interface OverviewProps {
   lang: string;
   subscription: Subscription;
   devices: { devices: OverviewDevice[]; total: number; device_limit: number } | undefined;
-  balanceText: string | null;
+  balanceText: ReactNode;
   /** `null`: реферальная программа выключена, виджет «Друзья» не показываем. */
   referral: OverviewReferral | null;
   /** Серверы и трафик по дням со страницы подписки; null - данных нет, виджет «Серверы» и график не показываем. */

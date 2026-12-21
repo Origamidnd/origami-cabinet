@@ -1301,3 +1301,8 @@ html.dark .og-drawer-bg {
 .og-sub-addons > button {
   margin-top: 4px;
 }
+
+/* сумма, которая доезжает до нового значения: цифры одной ширины, строка не дёргается */
+.og-count {
+  font-variant-numeric: tabular-nums;
+}

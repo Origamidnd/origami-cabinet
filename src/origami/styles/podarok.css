@@ -1217,3 +1217,60 @@ html.dark .pk .pk-btn-ink:hover {
   color: rgb(var(--color-dark-950));
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
 }
+
+/* ---------- движение: только на изменении, один раз (решает код: pk-hanko-in, pk-in) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* печать опускается на ярлык, бумага под ударом чуть проседает */
+  .pk-hanko-in {
+    animation: pk-stamp 0.42s cubic-bezier(0.5, 0, 0.9, 0.4) 0.45s both;
+  }
+  .pk-tag:has(.pk-hanko-in) {
+    animation: pk-stamp-press 0.28s ease-out 0.72s;
+  }
+  /* занятое место складывается из уголка: сначала по диагонали, потом целиком */
+  .pk-slots li.pk-in {
+    position: relative;
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .pk-slots li.pk-in::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    background: #16203c;
+    animation: pk-fold 0.7s ease-in-out calc(0.35s + var(--i, 0) * 0.12s) both;
+  }
+}
+@keyframes pk-stamp {
+  0% {
+    opacity: 0;
+    scale: 2.1;
+  }
+  65% {
+    opacity: 1;
+    scale: 0.9;
+  }
+  100% {
+    opacity: 0.92;
+    scale: 1;
+  }
+}
+@keyframes pk-stamp-press {
+  35% {
+    translate: 0 3px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes pk-fold {
+  0% {
+    clip-path: polygon(0 100%, 0 100%, 0 100%, 0 100%);
+  }
+  50%,
+  60% {
+    clip-path: polygon(0 100%, 0 0, 50% 50%, 100% 100%);
+  }
+  100% {
+    clip-path: polygon(0 100%, 0 0, 100% 0, 100% 100%);
+  }
+}

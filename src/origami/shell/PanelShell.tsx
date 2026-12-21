@@ -17,6 +17,7 @@ import { useHaptic } from '@/platform';
 import { useIsTelegram } from '@/platform/hooks/usePlatform';
 import { useAuthStore } from '@/store/auth';
 import { displayName } from '@/utils/displayName';
+import { CountTo } from '../anim/CountTo';
 import { registerOrigamiLocales } from '../i18n';
 import MenuSheet from './MenuSheet';
 import PanelBottomNav from './PanelBottomNav';
@@ -80,7 +81,13 @@ export default function PanelShell({ children }: { children: ReactNode }) {
     queryFn: balanceApi.getBalance,
     staleTime: API.BALANCE_STALE_TIME_MS,
   });
-  const balanceText = balance ? formatWithCurrency(balance.balance_rubles) : null;
+  const balanceText = balance ? (
+    <CountTo
+      value={balance.balance_rubles}
+      seenKey={`balance:${user?.id ?? ''}`}
+      format={formatWithCurrency}
+    />
+  ) : null;
 
   const [moreOpen, setMoreOpen] = useState(false);
   // Смена экрана закрывает лист «Ещё».
