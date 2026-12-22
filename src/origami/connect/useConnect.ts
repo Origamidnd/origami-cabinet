@@ -11,6 +11,7 @@ import { openAppScheme } from '@/utils/openAppScheme';
 import { hasTemplates, resolveTemplate } from '@/utils/templateEngine';
 import { useWizardProgress } from '../wizard/useWizardProgress';
 import {
+  addsOnSubscriptionPage,
   appId,
   detectPlatform,
   findAddHelp,
@@ -39,6 +40,8 @@ export interface ConnectModel {
   installText: string;
   /** Приложение принимает подписку по кнопке; иначе ссылку копируют и вставляют вручную. */
   canAddByButton: boolean;
+  /** Подписку добавляют на странице подписки: там у каждого компьютера своя ссылка. */
+  addOnPage: boolean;
   /** Что делать, если кнопка не сработала (текст из конфига приложения). */
   addHelp: string;
   /** Адрес для QR и кнопки копирования (учитывает режим Happ cryptolink). */
@@ -171,6 +174,7 @@ export function useConnect(subscriptionId?: number): ConnectModel {
     installLinks: install.links,
     installText: install.text,
     canAddByButton: hasAddButton(app),
+    addOnPage: addsOnSubscriptionPage(app, config?.subscriptionUrl ?? null),
     addHelp: findAddHelp(app, i18n.language),
     qrUrl,
     hideLink: link?.hide_link ?? config?.hideLink ?? false,

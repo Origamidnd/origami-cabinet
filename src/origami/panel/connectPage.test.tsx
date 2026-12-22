@@ -105,6 +105,14 @@ describe('экран «Подключить устройство»', () => {
     expect(p.onAdd).toHaveBeenCalled();
   });
 
+  it('добавление на странице подписки: общую ссылку не копируют', () => {
+    const p = open({ addOnPage: true });
+    expect(screen.queryByText('origami.connect.copy')).toBeNull();
+    expect(screen.queryByText('origami.connect.notOpened')).toBeNull();
+    fireEvent.click(screen.getByText('origami.connect.openPage'));
+    expect(p.onAdd).toHaveBeenCalledTimes(1);
+  });
+
   it('приложение без кнопки: главное действие - скопировать ссылку', () => {
     const p = open({ canAdd: false });
     expect(screen.queryByRole('button', { name: /origami.connect.add/ })).toBeNull();

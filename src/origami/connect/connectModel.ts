@@ -187,3 +187,15 @@ export function findAddLink(
   if (hasTemplates(url) || !isValidDeepLink(url)) return null;
   return url;
 }
+
+/**
+ * Кнопка приложения открывает страницу подписки на его карточке (`<ссылка>#clash-verge`), а не само приложение:
+ * такому приложению каждый компьютер получает на странице свою ссылку, поэтому общую не копируем.
+ */
+export function addsOnSubscriptionPage(
+  app: RemnawaveAppClient | null,
+  subscriptionUrl: string | null,
+): boolean {
+  if (!subscriptionUrl) return false;
+  return findAddLink(app, subscriptionUrl)?.startsWith(`${subscriptionUrl}#`) ?? false;
+}

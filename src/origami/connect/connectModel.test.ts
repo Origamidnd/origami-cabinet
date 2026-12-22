@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RemnawaveAppClient, RemnawavePlatformData } from '@/types';
 import {
+  addsOnSubscriptionPage,
   appId,
   findAddLink,
   detectPlatform,
@@ -235,5 +236,33 @@ describe('findAddLink', () => {
 
   it('неразвёрнутый шаблон не отдаётся', () => {
     expect(findAddLink(app('X', { deepLink: 'x://{{UNKNOWN}}' }), sub)).toBeNull();
+  });
+});
+
+describe('addsOnSubscriptionPage', () => {
+  const sub = 'https://example.test/abc';
+  const withLink = (url: string) =>
+    app('X', {
+      blocks: [
+        {
+          title: { en: '' },
+          description: { en: '' },
+          buttons: [{ text: { en: 'Open' }, type: 'subscriptionLink', url }],
+        },
+      ],
+    });
+
+  it('кнопка ведёт на карточку приложения на странице подписки', () => {
+    expect(addsOnSubscriptionPage(withLink('{{SUBSCRIPTION_LINK}}#clash-verge'), sub)).toBe(true);
+    expect(addsOnSubscriptionPage(withLink(`${sub}#clash-verge`), sub)).toBe(true);
+  });
+
+  it('ссылка в приложение, переходник и приложение без кнопки - не страница', () => {
+    expect(addsOnSubscriptionPage(withLink('happ://add/{{SUBSCRIPTION_LINK}}'), sub)).toBe(false);
+    expect(addsOnSubscriptionPage(withLink('https://r.test/?url={{SUBSCRIPTION_LINK}}'), sub)).toBe(
+      false,
+    );
+    expect(addsOnSubscriptionPage(app('v2rayN'), sub)).toBe(false);
+    expect(addsOnSubscriptionPage(withLink('{{SUBSCRIPTION_LINK}}#x'), null)).toBe(false);
   });
 });

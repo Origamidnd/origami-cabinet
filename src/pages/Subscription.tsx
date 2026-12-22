@@ -941,6 +941,10 @@ export default function Subscription() {
                   >
                     {copied ? <CheckIcon /> : <CopyIcon />}
                   </button>
+                  {/* Origami: Clash Verge добавляют со страницы подписки, там у каждого компьютера своя ссылка */}
+                  <p className="w-full text-[11px] text-dark-400">
+                    {t('origami.connect.linkHint')}
+                  </p>
                 </div>
               )}
 

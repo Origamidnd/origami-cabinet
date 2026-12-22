@@ -127,6 +127,7 @@ export default function PanelConnect({
         update({ step: Math.max(progress.step, 2) as 2 | 3 });
       }}
       canAdd={connect.canAddByButton}
+      addOnPage={connect.addOnPage}
       onAdd={() => {
         if (connect.addSubscription()) startWaiting();
       }}

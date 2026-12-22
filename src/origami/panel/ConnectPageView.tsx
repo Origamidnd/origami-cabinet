@@ -37,6 +37,8 @@ export interface ConnectPageViewProps {
   onInstall: () => void;
   /** Приложение принимает подписку по кнопке; иначе главное действие - скопировать ссылку. */
   canAdd: boolean;
+  /** Кнопка открывает страницу подписки, где у каждого компьютера своя ссылка: общую не показываем. */
+  addOnPage?: boolean;
   onAdd: () => void;
   /** Что делать, если кнопка не сработала (из конфига приложения). */
   addHelp: string;
@@ -63,7 +65,7 @@ function tileHue(name: string): string {
  */
 export default function ConnectPageView(props: ConnectPageViewProps) {
   const { t } = useTranslation();
-  const { step, appName, canAdd, connectState } = props;
+  const { step, appName, canAdd, addOnPage, connectState } = props;
   const [showAll, setShowAll] = useState(false);
 
   const stepClass = (n: 1 | 2 | 3) =>
@@ -73,7 +75,7 @@ export default function ConnectPageView(props: ConnectPageViewProps) {
   );
 
   const extraCount = props.apps.filter((a) => !a.recommended && !a.selected).length;
-  const canCopy = Boolean(props.qrUrl) && !props.hideLink;
+  const canCopy = Boolean(props.qrUrl) && !props.hideLink && !addOnPage;
 
   const head = (
     <div className="og-cn-head pk-cn-band">
@@ -212,9 +214,11 @@ export default function ConnectPageView(props: ConnectPageViewProps) {
               <div className="og-cn-step-body">
                 <b className="og-cn-step-title">{t('origami.connect.step2')}</b>
                 <div className="og-sm">
-                  {canAdd
-                    ? t('origami.connect.step2Text', { app: appName })
-                    : t('origami.connect.step2Manual', { app: appName })}
+                  {addOnPage
+                    ? t('origami.connect.step2Page', { app: appName })
+                    : canAdd
+                      ? t('origami.connect.step2Text', { app: appName })
+                      : t('origami.connect.step2Manual', { app: appName })}
                 </div>
                 <div className="og-cn-btns">
                   {canAdd ? (
@@ -225,7 +229,9 @@ export default function ConnectPageView(props: ConnectPageViewProps) {
                         onClick={props.onAdd}
                       >
                         <PlusIcon className="h-5 w-5" />
-                        {t('origami.connect.add', { app: appName })}
+                        {addOnPage
+                          ? t('origami.connect.openPage')
+                          : t('origami.connect.add', { app: appName })}
                       </button>
                       {canCopy && (
                         <button
@@ -251,7 +257,7 @@ export default function ConnectPageView(props: ConnectPageViewProps) {
                     )
                   )}
                 </div>
-                {canAdd && props.addHelp && (
+                {canAdd && !addOnPage && props.addHelp && (
                   <details className="og-cn-help">
                     <summary>{t('origami.connect.notOpened')}</summary>
                     <p>{props.addHelp}</p>
