@@ -3,11 +3,10 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { getTelegramLanguageCode } from './hooks/useTelegramSDK';
 
+// Кабинет работает только на русском и английском. Файлы zh/fa оставлены для слияний с upstream.
 const localeLoaders: Record<string, () => Promise<{ default: ResourceLanguage }>> = {
   ru: () => import('./locales/ru.json'),
   en: () => import('./locales/en.json'),
-  zh: () => import('./locales/zh.json'),
-  fa: () => import('./locales/fa.json'),
 };
 
 const SUPPORTED_LANGS = Object.keys(localeLoaders);
