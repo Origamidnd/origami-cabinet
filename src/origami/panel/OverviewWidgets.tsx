@@ -6,6 +6,7 @@ import type { Subscription } from '@/types';
 import { DeviceRow } from '../devices/DeviceRow';
 import { HelpBlock } from '../home/blocks';
 import { daysSince, longDate, relativeDaysAgo, trafficPercent } from '../home/format';
+import { graceInfo } from '../home/grace';
 import { registerOrigamiLocales } from '../i18n';
 import Sparkline from '@/components/dashboard/Sparkline';
 import { type LkExtras, sortServers } from './extras';
@@ -72,7 +73,8 @@ export default function OverviewWidgets({
   const limit = devices?.device_limit ?? sub.device_limit;
   const free = Math.max(0, limit - total);
   const unlimited = !(sub.traffic_limit_gb > 0);
-  const ago = daysSince(sub.end_date);
+  const grace = graceInfo(sub);
+  const ago = daysSince(grace?.paidUntil ?? sub.end_date);
   const until = longDate(sub.end_date, lang);
   const spark = extras ? extras.traffic.length >= 2 && extras.traffic.some((b) => b > 0) : false;
   const [allServers, setAllServers] = useState(false);
@@ -89,6 +91,11 @@ export default function OverviewWidgets({
 
   const kind = giftKind(state, sub);
   const lead = (() => {
+    if (kind === 'expired' && grace)
+      return t('origami.grace.expiredLead', {
+        paid: longDate(grace.paidUntil, lang),
+        date: longDate(grace.until, lang),
+      });
     if (kind === 'expired')
       return ago === null
         ? t('origami.podarok.expired.leadNoDate')

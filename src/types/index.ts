@@ -117,6 +117,12 @@ export interface Subscription extends TrafficAccountingSummary {
   traffic_reset_mode?: string;
   /** Старая подписка (куплена в классике, тарифа нет, оператор на тарифах): продления и автоплатежа нет, только переход на тариф. */
   requires_tariff_selection?: boolean;
+  /** Льготный период: подписка закончилась или кончился трафик, временно работает только Telegram. */
+  in_grace?: boolean;
+  /** До какого момента работает льготный доступ. */
+  grace_until?: string | null;
+  /** Настоящий конец оплаченного срока, если `end_date` сдвинут льготой. */
+  paid_until?: string | null;
 }
 
 // Response wrapper for subscription status endpoint

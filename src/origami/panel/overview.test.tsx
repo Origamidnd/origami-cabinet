@@ -183,6 +183,21 @@ describe('обзор: нет устройств и трафика (автооп�
 });
 
 describe('обзор: подписка закончилась', () => {
+  it('льготный период: пишем про Telegram и дату оплаты, а не дату конца льготы', () => {
+    view({
+      state: 'renew',
+      subscription: sub({
+        end_date: '2099-01-01T00:00:00Z',
+        in_grace: true,
+        grace_until: '2099-01-01T00:00:00Z',
+        paid_until: '2020-01-01T00:00:00Z',
+      }),
+    });
+    const text = screen.getByTestId('widget-subscription').textContent;
+    expect(text).toContain('origami.grace.expiredLead');
+    expect(text).not.toContain('origami.podarok.expired.lead');
+  });
+
   it('виджет в состоянии «Закончилась», кнопка продления и «Сменить тариф», блока подключения нет', () => {
     view({
       state: 'renew',

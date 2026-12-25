@@ -7,6 +7,7 @@ import { getFlagEmoji } from '@/utils/subscriptionHelpers';
 import { formatTraffic } from '@/utils/formatTraffic';
 import Twemoji from '@/lib/twemoji';
 import { longDate } from '../home/format';
+import { graceInfo } from '../home/grace';
 import { registerOrigamiLocales } from '../i18n';
 import { ticketState } from './ticketState';
 import Gift from '../podarok/Gift';
@@ -52,7 +53,11 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
   const lang = i18n.language || 'ru';
   const sub = p.subscription;
   const st = ticketState(sub);
-  const until = longDate(sub.end_date, lang);
+  const grace = graceInfo(sub);
+  const until = longDate(grace?.paidUntil ?? sub.end_date, lang);
+  const graceNote = grace
+    ? t(`origami.grace.${grace.reason}`, { date: longDate(grace.until, lang) })
+    : null;
   const limit = sub.device_limit;
   const free = limit > 0 ? Math.max(0, limit - p.connectedDevices) : null;
   const servers = sub.servers ?? [];
@@ -91,7 +96,20 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
               <h2>
                 {t('origami.subscriptionPage.expiredTitle')} {until && <em>{until}</em>}
               </h2>
-              <p className="pk-lead">{t('origami.podarok.expired.leadNoDate')}</p>
+              <p className="pk-lead" data-testid={grace ? 'sub-grace' : undefined}>
+                {graceNote ?? t('origami.podarok.expired.leadNoDate')}
+              </p>
+              {/* Бот считает подписку истёкшей: сверху стоит «Оформить подписку», а нужна «Продлить». */}
+              {grace && !sub.is_active && (
+                <Link
+                  to={`/subscriptions/${sub.id}/renew`}
+                  className="og-btn"
+                  style={{ marginTop: 16, alignSelf: 'flex-start' }}
+                  data-testid="sub-grace-renew"
+                >
+                  {t('origami.overview.extend')}
+                </Link>
+              )}
             </>
           ) : (
             <>
@@ -106,6 +124,11 @@ export default function SubscriptionTicket(p: SubscriptionTicketProps) {
               </div>
               {until && (
                 <p className="pk-lead">{t('origami.subscriptionPage.until', { date: until })}</p>
+              )}
+              {graceNote && (
+                <p className="pk-lead" data-testid="sub-grace">
+                  {graceNote}
+                </p>
               )}
             </>
           )}

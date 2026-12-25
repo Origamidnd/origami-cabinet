@@ -43,6 +43,16 @@ describe('ticketState', () => {
     expect(ticketState({ ...off, status: 'disabled' }).tagKey).toBe('subscription.pause.suspended');
   });
 
+  it('льготный период: закончилась, метка «Только Telegram», даже если бот считает её активной', () => {
+    const s = ticketState({
+      ...base,
+      in_grace: true,
+      end_date: '2099-01-01T00:00:00Z',
+      paid_until: '2020-01-01T00:00:00Z',
+    });
+    expect(s).toMatchObject({ expired: true, tagKey: 'origami.grace.tag', tone: 'warn' });
+  });
+
   it('исчерпан трафик: не «закончилась», но метка предупреждения', () => {
     const s = ticketState({ ...base, is_active: false, is_limited: true });
     expect(s).toMatchObject({

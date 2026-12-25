@@ -62,6 +62,12 @@
       "daysWord_one": "day",
       "daysWord_other": "days"
     },
+    "grace": {
+      "tag": "Telegram only",
+      "expired": "Only Telegram works until {{date}}. All other servers come back after renewal.",
+      "expiredLead": "Your paid period ended on {{paid}}. Only Telegram works until {{date}}, all other servers come back after renewal.",
+      "traffic": "You have used up your traffic. Only Telegram works until {{date}}. Everything else comes back once you buy traffic or renew."
+    },
     "renew": {
       "title": "Subscription expired",
       "expired": "Expired {{when}}",

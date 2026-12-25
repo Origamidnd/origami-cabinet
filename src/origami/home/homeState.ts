@@ -1,4 +1,5 @@
 import type { Subscription } from '@/types';
+import { graceInfo } from './grace';
 
 /**
  * Что показывать на главной.
@@ -49,7 +50,7 @@ export function resolveHomeState(input: HomeStateInput): HomeState {
   // Старая подписка без тарифа: продления нет, только переход на тариф - это стоковая карточка.
   if (sub.requires_tariff_selection) return 'stock';
 
-  if (sub.is_expired) return 'renew';
+  if (sub.is_expired || graceInfo(sub)?.reason === 'expired') return 'renew';
 
   // Отключена, трафик исчерпан или суточный тариф на паузе: у стока есть свои сообщения и действия.
   if (sub.status === 'disabled' || sub.is_limited || sub.is_daily_paused) return 'stock';

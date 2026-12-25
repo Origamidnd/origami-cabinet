@@ -54,6 +54,16 @@ describe('resolveHomeState', () => {
       ).toBe('wizard');
     });
 
+    it('льготный период (бот ещё считает подписку активной) -> продление', () => {
+      const s = sub({
+        in_grace: true,
+        paid_until: '2020-01-01T00:00:00Z',
+        grace_until: '2099-01-01T00:00:00Z',
+        end_date: '2099-01-01T00:00:00Z',
+      });
+      expect(resolveHomeState(input({ subscription: s, devicesTotal: 1 }))).toBe('renew');
+    });
+
     it('есть устройства -> обычная сводка', () => {
       expect(resolveHomeState(input({ devicesTotal: 1 }))).toBe('summary');
       expect(resolveHomeState(input({ devicesTotal: 5 }))).toBe('summary');
